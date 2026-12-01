@@ -1,0 +1,7 @@
+**/**/.DS_Store
+**/**/.vscode
+**/**/.zig-cache
+**/**/zig-out
+**/**/zig-pkg
+**/**/AGENTS.md
+**/**/PLAN.md
