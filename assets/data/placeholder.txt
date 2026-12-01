@@ -1,5 +1,2 @@
-{
-  "name": "placeholder",
-  "kind": "demo",
-  "version": 1
-}
+width=32
+height=32

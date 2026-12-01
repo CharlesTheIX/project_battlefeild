@@ -13,5 +13,6 @@ pub fn main(init: std.process.Init) !void {
     var app = _app.App.init(&app_ctx);
     defer app.deinit();
     app.parseArgs(&args_it);
+    app.load();
     app.run();
 }
