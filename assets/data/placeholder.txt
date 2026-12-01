@@ -1,0 +1,5 @@
+{
+  "name": "placeholder",
+  "kind": "demo",
+  "version": 1
+}

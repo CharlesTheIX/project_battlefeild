@@ -3,7 +3,7 @@
     .name = .project_battlefield,
     .minimum_zig_version = "0.17.1",
     .fingerprint = 0x9978012e7a1e24c3, // Changing this has security and trust implications.
-    .paths = .{ "build.zig", "build.zig.zon", "src", "assets" },
+    .paths = .{ "build.zig", "build.zig.zon", "assets.zig", "src", "assets" },
     .dependencies = .{
         .raylib_zig = .{
             .hash = "raylib_zig-6.2.0-KE8RELGmBQDX1v1DqBN57pNxJ-b-MIa1S-M7NXT9Eplr",

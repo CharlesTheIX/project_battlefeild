@@ -8,23 +8,15 @@ pub fn build(b: *std.Build) void {
 
     // Modules
     const raylib_mod = raylib_dep.module("raylib");
+    const assets_mod = b.createModule(.{ .target = target, .root_source_file = b.path("assets.zig") });
     const app_mod = b.addModule("project_battlefield", .{
         .target = target,
         .root_source_file = b.path("src/root.zig"),
-        .imports = &.{.{ .name = "raylib", .module = raylib_mod }},
+        .imports = &.{
+            .{ .name = "raylib", .module = raylib_mod },
+            .{ .name = "embedded_assets", .module = assets_mod },
+        },
     });
-
-    // Assets
-    const io = b.graph.io;
-    var assets_dir = b.root.openDir(io, "assets", .{ .iterate = true }) catch |err| std.debug.panic("failed to open assets directory: {t}", .{err});
-    defer assets_dir.close(io);
-    var assets_walker = assets_dir.walk(b.allocator) catch @panic("OOM");
-    defer assets_walker.deinit();
-    while (assets_walker.next(io) catch |err| std.debug.panic("failed to walk assets directory: {t}", .{err})) |entry| {
-        if (entry.kind != .file or entry.basename[0] == '.') continue;
-        const import_name = b.fmt("assets/{s}", .{entry.path});
-        app_mod.addAnonymousImport(import_name, .{ .root_source_file = b.path(import_name) });
-    }
 
     // Executable
     const exe = b.addExecutable(.{
