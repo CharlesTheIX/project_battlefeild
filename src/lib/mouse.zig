@@ -82,6 +82,15 @@ pub const MouseClick = enum {
             .Middle => rl.MouseButton.middle,
         };
     }
+
+    pub fn toSlice(self: MouseClick, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
+        return switch (self) {
+            .Left => if (c == .Upper) "Left" else "left",
+            .Right => if (c == .Upper) "Right" else "right",
+            .Middle => if (c == .Upper) "Middle" else "middle",
+        };
+    }
 };
 
 pub const MouseCursor = enum {
@@ -131,6 +140,23 @@ pub const MouseCursor = enum {
             .ResizeNESW => .resize_nesw,
             .NotAllowed => .not_allowed,
             .PointingHand => .pointing_hand,
+        };
+    }
+
+    pub fn toSlice(self: MouseCursor, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
+        return switch (self) {
+            .Arrow => if (c == .Upper) "Arrow" else "arrow",
+            .Ibeam => if (c == .Upper) "Ibeam" else "ibeam",
+            .Default => if (c == .Upper) "Default" else "default",
+            .ResizeEW => if (c == .Upper) "ResizeEW" else "resize_ew",
+            .ResizeNS => if (c == .Upper) "ResizeNS" else "resize_ns",
+            .Crosshair => if (c == .Upper) "Crosshair" else "crosshair",
+            .ResizeALL => if (c == .Upper) "ResizeALL" else "resize_all",
+            .ResizeNWSE => if (c == .Upper) "ResizeNWSE" else "resize_nwse",
+            .ResizeNESW => if (c == .Upper) "ResizeNESW" else "resize_nesw",
+            .NotAllowed => if (c == .Upper) "NotAllowed" else "not_allowed",
+            .PointingHand => if (c == .Upper) "PointingHand" else "pointing_hand",
         };
     }
 };

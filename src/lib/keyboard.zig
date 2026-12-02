@@ -260,7 +260,7 @@ pub const KeyboardKey = enum {
         };
     }
 
-    pub fn toString(self: KeyboardKey, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+    pub fn toSlice(self: KeyboardKey, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
         const c = opts.case;
         return switch (self) {
             // Esc / Kill switch

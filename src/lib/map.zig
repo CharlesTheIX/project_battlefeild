@@ -1,15 +1,15 @@
 const rl = @import("raylib");
 
-pub const MapView = struct {
+pub const Map = struct {
     width: u32 = 200,
     height: u32 = 200,
     tile_width: f32 = 32,
 
-    pub fn deinit(self: *MapView) void {
+    pub fn deinit(self: *Map) void {
         _ = self;
     }
 
-    pub fn draw(self: *const MapView) void {
+    pub fn draw(self: *const Map) void {
         if (self.width == 0 or self.height == 0) return;
 
         const width: f32 = @floatFromInt(self.width);
@@ -42,7 +42,7 @@ pub const MapView = struct {
         }
     }
 
-    pub fn init() MapView {
-        return MapView{};
+    pub fn init() Map {
+        return Map{};
     }
 };

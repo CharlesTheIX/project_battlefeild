@@ -1,0 +1,49 @@
+const std = @import("std");
+const rl = @import("raylib");
+const AssetData = @import("./assets.zig").AssetData;
+const sliceToSentinel = @import("./utils.zig").sliceToSentinel;
+
+pub const Draw = struct {
+    pub fn assetImageTexture(
+        texture: ?rl.Texture2D,
+        asset_name: AssetData,
+        dest_rec: rl.Rectangle,
+        opts: struct { src_rec: ?rl.Rectangle = null, origin: rl.Vector2 = .zero(), rotation: f32 = 0.0, tint: rl.Color = .white },
+    ) void {
+        if (texture) |tex| {
+            const asset_data = asset_name.toImageData();
+            if (asset_data) |data| {
+                const tint = opts.tint;
+                const origin = opts.origin;
+                const rotation = opts.rotation;
+                const src_rec = rl.Rectangle.init(0, 0, @as(f32, @floatFromInt(data.width)), @as(f32, @floatFromInt(data.height)));
+                rl.drawTexturePro(tex, src_rec, dest_rec, origin, rotation, tint);
+                return;
+            } else std.debug.print("Failed to get asset data\n", .{});
+        }
+    }
+
+    pub fn text(
+        allocator: std.mem.Allocator,
+        font: ?rl.Font,
+        content: []const u8,
+        pos: rl.Vector2,
+        opts: struct { font_size: u8 = 32, color: rl.Color = .white, origin: rl.Vector2 = .zero(), rotation: f32 = 0.0, spacing: f32 = 1.0 },
+    ) void {
+        const tint = opts.color;
+        const content_sentinel = sliceToSentinel(allocator, content);
+        defer allocator.free(content_sentinel);
+        if (font) |f| {
+            const origin = opts.origin;
+            const spacing = opts.spacing;
+            const rotation = opts.rotation;
+            const font_size = @as(f32, @floatFromInt(opts.font_size));
+            rl.drawTextPro(f, content_sentinel, pos, origin, rotation, font_size, spacing, tint);
+        } else {
+            const pos_x = @as(i32, @intFromFloat(pos.x));
+            const pos_y = @as(i32, @intFromFloat(pos.y));
+            const font_size = @as(i32, @intCast(opts.font_size));
+            rl.drawText(content_sentinel, pos_x, pos_y, font_size, tint);
+        }
+    }
+};
