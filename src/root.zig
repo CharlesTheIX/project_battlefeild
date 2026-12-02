@@ -1,17 +1,22 @@
 const std = @import("std");
 const rl = @import("raylib");
-const AssetImage = @import("./lib/assets.zig").AssetImage;
+const _Dev = @import("./_dev/root.zig").Dev;
+const MapView = @import("./lib/isometric_view.zig").MapView;
+const InputHandler = @import("./lib/input_handler.zig").InputHandler;
 const writeLine = @import("lib/utils.zig").writeLine;
-const drawAssetImageTexture = @import("./lib/assets.zig").drawAssetImageTexture;
 
 pub const AppCtx = struct { allocator: std.mem.Allocator, io: std.Io, writer_ptr: *std.Io.Writer, env_map_ptr: *std.process.Environ.Map, shutdown: bool = false };
 
 pub const App = struct {
+    _dev: _Dev,
+    map: MapView,
     ctx_ptr: *AppCtx,
-    texture: ?rl.Texture2D = null,
+    input_handler: InputHandler,
 
     pub fn deinit(self: *App) void {
-        if (self.texture) |texture| rl.unloadTexture(texture);
+        self._dev.deinit();
+        self.map.deinit();
+        self.input_handler.deinit();
         self.ctx_ptr.writer_ptr.flush() catch std.debug.print("Failed to flush writer\n", .{});
         rl.closeAudioDevice();
         rl.closeWindow();
@@ -20,12 +25,16 @@ pub const App = struct {
     fn draw(self: *App) void {
         rl.beginDrawing();
         rl.clearBackground(.black);
-        drawAssetImageTexture(self.texture, .Placeholder, .init(0, 0, 32, 32), .{});
+        self.map.draw();
+        self._dev.draw(self);
         rl.endDrawing();
     }
 
     pub fn init(ctx_ptr: *AppCtx) App {
-        return App{ .ctx_ptr = ctx_ptr };
+        const _dev = _Dev.init();
+        const map = MapView.init();
+        const input_handler = InputHandler.init(ctx_ptr.allocator);
+        return App{ .ctx_ptr = ctx_ptr, .map = map, .input_handler = input_handler, ._dev = _dev };
     }
 
     pub fn parseArgs(self: *App, args_it: *std.process.Args.Iterator) void {
@@ -35,15 +44,13 @@ pub const App = struct {
     }
 
     pub fn load(self: *App) void {
+        _ = self;
         rl.setConfigFlags(.{ .vsync_hint = true, .window_resizable = true });
         rl.initWindow(1280, 720, "Project Battlefield");
         rl.setTargetFPS(60);
         rl.maximizeWindow();
-        // rl.setExitKey(.null);
+        rl.setExitKey(.null);
         rl.initAudioDevice();
-        if (self.texture) |texture| rl.unloadTexture(texture);
-        const texture_asset = AssetImage.Placeholder.toTexture();
-        if (texture_asset) |texture| self.texture = texture;
     }
 
     pub fn run(self: *App) void {
@@ -54,6 +61,7 @@ pub const App = struct {
     }
 
     fn update(self: *App) void {
-        _ = self;
+        self.input_handler.update();
+        self._dev.update(self);
     }
 };
