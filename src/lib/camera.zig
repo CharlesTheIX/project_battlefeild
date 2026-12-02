@@ -47,7 +47,7 @@ pub const Camera = struct {
 
     pub fn snapToMap(self: *Camera, map_rect_ptr: *rl.Rectangle) void {
         if (!self.snap_to_map) return;
-        const rl_camera = self.rl_camera;
+        var rl_camera = self.rl_camera;
         const zoom = @max(rl_camera.zoom, 0.0001);
         const screen_w = @as(f32, @floatFromInt(rl.getScreenWidth()));
         const screen_h = @as(f32, @floatFromInt(rl.getScreenHeight()));
@@ -71,9 +71,11 @@ pub const Camera = struct {
         }
         rl_camera.target.x = std.math.clamp(rl_camera.target.x, min_x, max_x);
         rl_camera.target.y = std.math.clamp(rl_camera.target.y, min_y, max_y);
-        const movement_ptr = self.movement;
-        movement_ptr.target.x = std.math.clamp(movement_ptr.target.x, min_x, max_x);
-        movement_ptr.target.y = std.math.clamp(movement_ptr.target.y, min_y, max_y);
+        var movement = self.movement;
+        movement.target.x = std.math.clamp(movement.target.x, min_x, max_x);
+        movement.target.y = std.math.clamp(movement.target.y, min_y, max_y);
+        self.rl_camera.target = rl_camera.target;
+        self.movement = movement;
     }
 
     pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map_rect_ptr: ?*rl.Rectangle = null }) void {
@@ -95,22 +97,23 @@ pub const Camera = struct {
                 const diff = self.movement.target.subtract(self.rl_camera.target);
                 const diff_scaled = diff.scale(self.movement.lerp_speed);
                 self.rl_camera.target = self.rl_camera.target.add(diff_scaled);
-                if (opts.map_rect_ptr) |rect_ptr| self.snap_to_map(rect_ptr);
+                if (opts.map_rect_ptr) |rect_ptr| self.snapToMap(rect_ptr);
                 return;
             },
         }
     }
 
     fn updateMovement(self: *Camera, input_handler_ptr: *InputHandler) void {
-        if (self.movement.update_from_click) self.updateMovementFromClick(self.rl_camera, input_handler_ptr);
-        if (self.movement.update_from_mouse) self.updateMovementFromScroll(self.rl_camera, input_handler_ptr);
-        if (!self.movement.mouse_pan_active and self.movement.update_from_keyboard) self.updateMovementFromInput(self.rl_camera, input_handler_ptr);
+        if (self.movement.update_from_click) self.updateMovementFromClick(input_handler_ptr);
+        if (self.movement.update_from_mouse) self.updateMovementFromScroll(input_handler_ptr);
+        if (!self.movement.mouse_pan_active and self.movement.update_from_keyboard) self.updateMovementFromInput(input_handler_ptr);
     }
 
     fn updateMovementFromClick(self: *Camera, input_handler_ptr: *InputHandler) void {
         var mouse = input_handler_ptr.*.mouse;
         const middle_click_active = mouse.activeClicksInclude(&[_]MouseClick{.Middle}, .{});
         if (middle_click_active) {
+            input_handler_ptr.*.mouse.setCursor(.ResizeALL);
             const mouse_pos = mouse.pos;
             if (!self.movement.mouse_pan_active) {
                 self.movement.mouse_pan_active = true;
@@ -119,18 +122,21 @@ pub const Camera = struct {
             } else {
                 var delta = mouse_pos.subtract(self.movement.mouse_pan_start);
                 delta = rotateVector(delta, -self.rl_camera.rotation);
-                self.target = self.movement.mouse_pan_target.subtract(delta.scale(1.0 / self.rl_camera.zoom));
+                self.movement.target = self.movement.mouse_pan_target.subtract(delta.scale(1.0 / self.rl_camera.zoom));
             }
-        } else self.movement.mouse_pan_active = false;
+        } else {
+            input_handler_ptr.*.mouse.setCursor(.Default);
+            self.movement.mouse_pan_active = false;
+        }
         const diff = self.movement.target.subtract(self.rl_camera.target);
         self.rl_camera.target = self.rl_camera.target.add(diff.scale(self.movement.lerp_speed));
     }
 
     fn updateMovementFromInput(self: *Camera, input_handler_ptr: *InputHandler) void {
-        self.speed = 32.0;
         var movement = rl.Vector2.zero();
         var kb = input_handler_ptr.*.keyboard;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) self.movement.speed *= 4;
+        var speed = self.movement.speed;
+        if (kb.activeKeysInclude(&[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) speed *= 4;
         if (kb.activeKeysInclude(&[_]KeyboardKey{ .W, .Up }, .{})) movement.y -= 1;
         if (kb.activeKeysInclude(&[_]KeyboardKey{ .A, .Left }, .{})) movement.x -= 1;
         if (kb.activeKeysInclude(&[_]KeyboardKey{ .S, .Down }, .{})) movement.y += 1;
@@ -138,7 +144,7 @@ pub const Camera = struct {
         if (movement.x == 0 and movement.y == 0) return;
         movement = rotateVector(movement, -self.rl_camera.rotation);
         movement = movement.normalize();
-        movement = movement.scale(self.movement.speed * self.movement.lerp_speed / self.rl_camera.zoom);
+        movement = movement.scale(speed * self.movement.lerp_speed / self.rl_camera.zoom);
         self.movement.target = self.movement.target.add(movement);
     }
 

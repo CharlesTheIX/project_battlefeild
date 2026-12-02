@@ -1,8 +1,10 @@
 const std = @import("std");
 const rl = @import("raylib");
 const App = @import("../root.zig").App;
+const Map = @import("../lib/map.zig").Map;
 const Draw = @import("../lib/draw.zig").Draw;
 const Timer = @import("../lib/timer.zig").Timer;
+const Camera = @import("../lib/camera.zig").Camera;
 const MouseClick = @import("../lib/mouse.zig").MouseClick;
 const KeyboardKey = @import("../lib/keyboard.zig").KeyboardKey;
 const InputHandler = @import("../lib/input_handler.zig").InputHandler;
@@ -26,12 +28,23 @@ pub const Dev = struct {
             const background_color = rl.Color.black.alpha(0.8);
             rl.drawRectangleRec(background_rec, background_color);
             var pos = rl.Vector2.init(@as(f32, @floatFromInt(init_pos_x)), @as(f32, @floatFromInt(init_pos_y)));
+            const font = app_ptr.*.font;
+            const allocator = app_ptr.*.ctx_ptr.*.allocator;
             switch (screen) {
-                0 => drawInitScreen(app_ptr.*.ctx_ptr.*.allocator, &pos, app_ptr.*.font),
-                1 => drawInputHandlerScreen(app_ptr.*.ctx_ptr.*.allocator, &pos, app_ptr.*.input_handler, app_ptr.*.font),
+                0 => drawInitScreen(allocator, &pos, font),
+                1 => drawInputHandlerScreen(allocator, &pos, app_ptr.*.input_handler, font),
+                2 => drawCameraScreen(allocator, pos, app_ptr.*.camera, font),
+                3 => drawMapScreen(allocator, pos, app_ptr.*.map, font),
                 else => {},
             }
         } else return;
+    }
+
+    fn drawCameraScreen(allocator: std.mem.Allocator, pos: rl.Vector2, camera: Camera, font: ?rl.Font) void {
+        _ = allocator;
+        _ = font;
+        _ = pos;
+        _ = camera;
     }
 
     fn drawInitScreen(allocator: std.mem.Allocator, pos: *rl.Vector2, font: ?rl.Font) void {
@@ -127,6 +140,13 @@ pub const Dev = struct {
         allocator.free(mouse_scroll_sentinel);
     }
 
+    fn drawMapScreen(allocator: std.mem.Allocator, pos: rl.Vector2, map: Map, font: ?rl.Font) void {
+        _ = allocator;
+        _ = pos;
+        _ = map;
+        _ = font;
+    }
+
     pub fn init() Dev {
         return Dev{};
     }
@@ -144,6 +164,12 @@ pub const Dev = struct {
             if (kb.activeKeysInclude(&.{ .LeftControl, .One }, .{ .filter = .And })) self.active_screen = 1;
             if (kb.activeKeysInclude(&.{ .LeftControl, .Two }, .{ .filter = .And })) self.active_screen = 2;
             if (kb.activeKeysInclude(&.{ .LeftControl, .Three }, .{ .filter = .And })) self.active_screen = 3;
+            if (kb.activeKeysInclude(&.{ .LeftControl, .Four }, .{ .filter = .And })) self.active_screen = 4;
+            if (kb.activeKeysInclude(&.{ .LeftControl, .Five }, .{ .filter = .And })) self.active_screen = 5;
+            if (kb.activeKeysInclude(&.{ .LeftControl, .Six }, .{ .filter = .And })) self.active_screen = 6;
+            if (kb.activeKeysInclude(&.{ .LeftControl, .Seven }, .{ .filter = .And })) self.active_screen = 7;
+            if (kb.activeKeysInclude(&.{ .LeftControl, .Eight }, .{ .filter = .And })) self.active_screen = 8;
+            if (kb.activeKeysInclude(&.{ .LeftControl, .Nine }, .{ .filter = .And })) self.active_screen = 9;
             if (kb.activeKeysInclude(&.{.LeftControl}, .{})) {
                 if (kb.activeKeysInclude(&.{ .One, .Two, .Three }, .{})) return self.keyboard_input_timer.start();
             }

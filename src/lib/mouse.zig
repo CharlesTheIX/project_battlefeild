@@ -51,6 +51,11 @@ pub const Mouse = struct {
         return most_recent_click;
     }
 
+    pub fn setCursor(self: *Mouse, cursor: MouseCursor) void {
+        self.cursor = cursor;
+        rl.setMouseCursor(cursor.toRl());
+    }
+
     pub fn update(self: *Mouse) void {
         self.pos = rl.getMousePosition();
         self.scroll = rl.getMouseWheelMoveV();
