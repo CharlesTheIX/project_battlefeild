@@ -1,6 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("lib/map.zig").Map;
+const Dice = @import("lib/dice.zig").Dice;
 const _Dev = @import("./_dev/root.zig").Dev;
 const Camera = @import("lib/camera.zig").Camera;
 const InputHandler = @import("lib/input_handler.zig").InputHandler;
@@ -10,6 +11,7 @@ const writeLine = @import("lib/utils.zig").writeLine;
 pub const App = struct {
     _dev: _Dev,
     map: Map,
+    dice: Dice,
     camera: Camera,
     ctx_ptr: *AppCtx,
     font: ?rl.Font = null,
@@ -18,6 +20,7 @@ pub const App = struct {
     pub fn deinit(self: *App) void {
         self._dev.deinit();
         self.map.deinit();
+        self.dice.deinit();
         self.camera.deinit();
         self.input_handler.deinit();
         self.ctx_ptr.writer_ptr.flush() catch std.debug.print("Failed to flush writer\n", .{});
@@ -40,8 +43,9 @@ pub const App = struct {
         const map = Map.init();
         const _dev = _Dev.init();
         const camera = Camera.init(.zero());
+        const dice = Dice.init(ctx_ptr.allocator);
         const input_handler = InputHandler.init(ctx_ptr.allocator);
-        return App{ .ctx_ptr = ctx_ptr, .map = map, .input_handler = input_handler, ._dev = _dev, .camera = camera };
+        return App{ .ctx_ptr = ctx_ptr, .map = map, .input_handler = input_handler, ._dev = _dev, .camera = camera, .dice = dice };
     }
 
     pub fn parseArgs(self: *App, args_it: *std.process.Args.Iterator) void {
@@ -58,6 +62,8 @@ pub const App = struct {
         rl.setExitKey(.null);
         rl.initAudioDevice();
         self.font = getCustomFont(self.ctx_ptr.allocator, .{});
+        self.dice.roll(.D6, 20);
+        std.debug.print("Rolled dice: {any}\n", .{self.dice.results});
     }
 
     pub fn run(self: *App) void {
