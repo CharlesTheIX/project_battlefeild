@@ -8,33 +8,6 @@ pub const Mouse = struct {
     cursor: MouseCursor = .Default,
     active_clicks: std.AutoHashMap(MouseClick, u64),
 
-    pub fn deinit(self: *Mouse) void {
-        self.next_click_id = 0;
-        self.active_clicks.deinit();
-    }
-
-    pub fn init(allocator: std.mem.Allocator) Mouse {
-        return Mouse{
-            .pos = rl.getMousePosition(),
-            .scroll = rl.getMouseWheelMoveV(),
-            .active_clicks = std.AutoHashMap(MouseClick, u64).init(allocator),
-        };
-    }
-
-    pub fn update(self: *Mouse) void {
-        self.pos = rl.getMousePosition();
-        self.scroll = rl.getMouseWheelMoveV();
-        for (MouseClick.arr()) |click| {
-            const is_down = rl.isMouseButtonDown(click.toRl());
-            if (is_down) {
-                if (self.active_clicks.get(click) == null) {
-                    self.next_click_id += 1;
-                    _ = self.active_clicks.put(click, self.next_click_id) catch {};
-                }
-            } else _ = self.active_clicks.remove(click);
-        }
-    }
-
     pub fn activeClicksInclude(self: *Mouse, clicks: []const MouseClick, opts: struct { filter: enum { And, Or } = .Or }) bool {
         switch (opts.filter) {
             .And => {
@@ -52,6 +25,19 @@ pub const Mouse = struct {
         }
     }
 
+    pub fn deinit(self: *Mouse) void {
+        self.next_click_id = 0;
+        self.active_clicks.deinit();
+    }
+
+    pub fn init(allocator: std.mem.Allocator) Mouse {
+        return Mouse{
+            .pos = rl.getMousePosition(),
+            .scroll = rl.getMouseWheelMoveV(),
+            .active_clicks = std.AutoHashMap(MouseClick, u64).init(allocator),
+        };
+    }
+
     pub fn mostRecentClick(self: *Mouse) ?MouseClick {
         var most_recent_time: u64 = 0;
         var most_recent_click: ?MouseClick = null;
@@ -63,6 +49,20 @@ pub const Mouse = struct {
             }
         }
         return most_recent_click;
+    }
+
+    pub fn update(self: *Mouse) void {
+        self.pos = rl.getMousePosition();
+        self.scroll = rl.getMouseWheelMoveV();
+        for (MouseClick.arr()) |click| {
+            const is_down = rl.isMouseButtonDown(click.toRl());
+            if (is_down) {
+                if (self.active_clicks.get(click) == null) {
+                    self.next_click_id += 1;
+                    _ = self.active_clicks.put(click, self.next_click_id) catch {};
+                }
+            } else _ = self.active_clicks.remove(click);
+        }
     }
 };
 

@@ -7,8 +7,6 @@ const InputHandler = @import("lib/input_handler.zig").InputHandler;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
 const writeLine = @import("lib/utils.zig").writeLine;
 
-pub const AppCtx = struct { allocator: std.mem.Allocator, io: std.Io, writer_ptr: *std.Io.Writer, env_map_ptr: *std.process.Environ.Map, shutdown: bool = false };
-
 pub const App = struct {
     _dev: _Dev,
     map: Map,
@@ -70,8 +68,20 @@ pub const App = struct {
     }
 
     fn update(self: *App) void {
+        if (rl.isWindowResized()) {
+            const offset = rl.Vector2.init(@as(f32, @floatFromInt(rl.getScreenWidth())), @as(f32, @floatFromInt(rl.getScreenHeight()))).scale(0.5);
+            self.camera.resize(offset);
+        }
         self.input_handler.update();
         self._dev.update(self);
         self.camera.update(&self.input_handler, .{});
     }
+};
+
+pub const AppCtx = struct {
+    io: std.Io,
+    shutdown: bool = false,
+    writer_ptr: *std.Io.Writer,
+    allocator: std.mem.Allocator,
+    env_map_ptr: *std.process.Environ.Map,
 };

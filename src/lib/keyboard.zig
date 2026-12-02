@@ -5,6 +5,23 @@ pub const Keyboard = struct {
     next_key_id: u64 = 0,
     active_keys: std.AutoHashMap(KeyboardKey, u64),
 
+    pub fn activeKeysInclude(self: *Keyboard, keys: []const KeyboardKey, opts: struct { filter: enum { And, Or } = .Or }) bool {
+        switch (opts.filter) {
+            .And => {
+                for (keys) |key| {
+                    if (self.active_keys.get(key) == null) return false;
+                }
+                return true;
+            },
+            .Or => {
+                for (keys) |key| {
+                    if (self.active_keys.get(key) != null) return true;
+                }
+                return false;
+            },
+        }
+    }
+
     pub fn deinit(self: *Keyboard) void {
         self.next_key_id = 0;
         self.active_keys.deinit();
@@ -14,6 +31,19 @@ pub const Keyboard = struct {
         return Keyboard{
             .active_keys = std.AutoHashMap(KeyboardKey, u64).init(allocator),
         };
+    }
+
+    pub fn mostRecentlyPressedKey(self: *Keyboard) ?KeyboardKey {
+        var most_recent_time: u64 = 0;
+        var most_recent_key: ?KeyboardKey = null;
+        var active_keys_it = self.active_keys.iterator();
+        while (active_keys_it.next()) |entry| {
+            if (entry.value_ptr.* > most_recent_time) {
+                most_recent_key = entry.key_ptr.*;
+                most_recent_time = entry.value_ptr.*;
+            }
+        }
+        return most_recent_key;
     }
 
     pub fn update(self: *Keyboard) void {
@@ -34,36 +64,6 @@ pub const Keyboard = struct {
                 }
             } else _ = self.active_keys.remove(key);
         }
-    }
-
-    pub fn activeKeysInclude(self: *Keyboard, keys: []const KeyboardKey, opts: struct { filter: enum { And, Or } = .Or }) bool {
-        switch (opts.filter) {
-            .And => {
-                for (keys) |key| {
-                    if (self.active_keys.get(key) == null) return false;
-                }
-                return true;
-            },
-            .Or => {
-                for (keys) |key| {
-                    if (self.active_keys.get(key) != null) return true;
-                }
-                return false;
-            },
-        }
-    }
-
-    pub fn mostRecentlyPressedKey(self: *Keyboard) ?KeyboardKey {
-        var most_recent_time: u64 = 0;
-        var most_recent_key: ?KeyboardKey = null;
-        var active_keys_it = self.active_keys.iterator();
-        while (active_keys_it.next()) |entry| {
-            if (entry.value_ptr.* > most_recent_time) {
-                most_recent_key = entry.key_ptr.*;
-                most_recent_time = entry.value_ptr.*;
-            }
-        }
-        return most_recent_key;
     }
 };
 
