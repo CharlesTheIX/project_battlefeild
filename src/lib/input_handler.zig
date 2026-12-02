@@ -2,7 +2,6 @@ const std = @import("std");
 const Mouse = @import("mouse.zig").Mouse;
 const Keyboard = @import("keyboard.zig").Keyboard;
 
-// Input Handler ------------------------------------------------------------------------------------------------------
 pub const InputHandler = struct {
     mouse: Mouse,
     keyboard: Keyboard,
