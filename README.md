@@ -52,7 +52,7 @@ I/O handles, output writer, environment map, and shutdown flag.
   and map screens. `Left Ctrl+D` opens it; `Left Ctrl+0` through `Left Ctrl+9`
   select a screen while it is open, and `Escape` closes it.
 
-## Behavior and quirks
+## Behaviour and quirks
 
 - Camera state defaults to **Free**. **Fixed** returns from camera update
   immediately, so it does not process zoom, movement, or rotation.
