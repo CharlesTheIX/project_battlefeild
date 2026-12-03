@@ -35,13 +35,14 @@ pub const App = struct {
         rl.beginMode2D(self.camera.rl_camera);
         self.map.draw();
         rl.endMode2D();
+        self.map.drawSelection(self.camera.rl_camera);
         self._dev.draw(self);
         rl.endDrawing();
     }
 
     pub fn init(ctx_ptr: *AppCtx) App {
         const _dev = _Dev.init();
-        const map = Map.init(.Map1);
+        const map = Map.init(ctx_ptr.allocator, .Map1);
         const camera = Camera.init(.zero());
         const dice = Dice.init(ctx_ptr.allocator);
         const input_handler = InputHandler.init(ctx_ptr.allocator);
