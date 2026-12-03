@@ -415,6 +415,38 @@ pub const Dev = struct {
         pos.y += 32;
         allocator.free(mouse_pos);
         allocator.free(mouse_pos_sentinel);
+
+        label = "-- Map Selection Dragging";
+        const selection_dragging = std.fmt.allocPrint(allocator, "{s}: {s}", .{ label, if (map_ptr.*.selection_dragging) "true" else "false" }) catch "unknown";
+        const selection_dragging_sentinel = sliceToSentinel(allocator, selection_dragging);
+        Draw.text(allocator, font, selection_dragging_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_dragging);
+        allocator.free(selection_dragging_sentinel);
+
+        label = "-- Map Selection Start";
+        const selection_start = if (map_ptr.*.selection_start) |tile| std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, tile.x, tile.y }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
+        const selection_start_sentinel = sliceToSentinel(allocator, selection_start);
+        Draw.text(allocator, font, selection_start_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_start);
+        allocator.free(selection_start_sentinel);
+
+        label = "-- Map Selection End";
+        const selection_end = std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, map_ptr.*.selection_end.x, map_ptr.*.selection_end.y }) catch "unknown";
+        const selection_end_sentinel = sliceToSentinel(allocator, selection_end);
+        Draw.text(allocator, font, selection_end_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_end);
+        allocator.free(selection_end_sentinel);
+
+        label = "-- Map Selection Rect";
+        const selection_rect = if (map_ptr.*.getSelectionRect()) |s_rect| std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, s_rect.x, s_rect.y, s_rect.width, s_rect.height }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
+        const selection_rect_sentinel = sliceToSentinel(allocator, selection_rect);
+        Draw.text(allocator, font, selection_rect_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_rect);
+        allocator.free(selection_rect_sentinel);
     }
 
     pub fn init() Dev {

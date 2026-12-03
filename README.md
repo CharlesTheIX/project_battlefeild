@@ -78,9 +78,11 @@ I/O handles, output writer, environment map, and shutdown flag.
   movement faster and changes horizontal wheel input to zoom. Alt plus wheel
   rotates. Brackets rotate and `=` / `-` adjust zoom. Zoom is clamped to 1–10.
 - Left-click a tile to select it, or drag at least 4 screen pixels to select
-  tiles at least 50% covered by the screen-aligned box. Releasing stores the
-  new selection, replacing the previous one. Leaving the window or losing
-  focus cancels the gesture and keeps the previous selection.
+  tiles at least 50% covered by the screen-aligned box, even when the drag
+  starts outside the grid. Releasing stores the new selection, replacing the
+  previous one. Left-clicking outside the grid clears all selected tiles.
+  Leaving the window or losing focus cancels the gesture and keeps the
+  previous selection.
 - `Draw.assetImageTexture` currently derives a full-image source rectangle;
   its `src_rec` option is not used.
 - The developer overlay's map screen is currently an empty placeholder.
