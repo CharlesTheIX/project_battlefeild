@@ -1,5 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
+const Camera = @import("camera.zig");
 
 pub const Mouse = struct {
     pos: rl.Vector2,
@@ -28,6 +29,10 @@ pub const Mouse = struct {
     pub fn deinit(self: *Mouse) void {
         self.next_click_id = 0;
         self.active_clicks.deinit();
+    }
+
+    pub fn getMouseWorldPos(self: *Mouse, rl_camera: rl.Camera2D) rl.Vector2 {
+        return rl.getScreenToWorld2D(self.pos, rl_camera);
     }
 
     pub fn init(allocator: std.mem.Allocator) Mouse {

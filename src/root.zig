@@ -24,7 +24,6 @@ pub const App = struct {
         self.dice.deinit();
         self.camera.deinit();
         self.input_handler.deinit();
-        self.ctx_ptr.writer_ptr.flush() catch std.debug.print("Failed to flush writer\n", .{});
         if (self.font) |font| rl.unloadFont(font);
         rl.closeAudioDevice();
         rl.closeWindow();
@@ -62,12 +61,11 @@ pub const App = struct {
         rl.maximizeWindow();
         rl.setExitKey(.null);
         rl.initAudioDevice();
+        const camera_offset = getScreenDimensions().scale(0.5);
+        const camera_movement_target = self.map.tileToWorld(self.map.init_tile_focus.add(.init(0.5, 0.5)));
+        self.camera.resize(camera_offset);
+        self.camera.setMovementTarget(camera_movement_target);
         self.font = getCustomFont(self.ctx_ptr.allocator, .{});
-        self.dice.roll(.D6, 20);
-        const offset = getScreenDimensions().scale(0.5);
-        self.camera.resize(offset);
-        self.camera.setMovementTarget(self.map.tileToWorld(self.map.init_tile_focus.add(.init(0.5, 0.5))));
-        std.debug.print("Rolled dice: {any}\n", .{self.dice.results});
     }
 
     pub fn run(self: *App) void {
@@ -79,12 +77,14 @@ pub const App = struct {
 
     fn update(self: *App) void {
         if (rl.isWindowResized()) {
-            const offset = rl.Vector2.init(@as(f32, @floatFromInt(rl.getScreenWidth())), @as(f32, @floatFromInt(rl.getScreenHeight()))).scale(0.5);
+            const offset = getScreenDimensions().scale(0.5);
             self.camera.resize(offset);
         }
         self.input_handler.update();
+        var map_rect: rl.Rectangle = self.map.getMapRect(.{});
+        self.camera.update(&self.input_handler, .{ .map_rect_ptr = &map_rect });
+        self.map.update(&self.input_handler, &self.camera);
         self._dev.update(self);
-        self.camera.update(&self.input_handler, .{});
     }
 };
 

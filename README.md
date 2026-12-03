@@ -34,7 +34,10 @@ I/O handles, output writer, environment map, and shutdown flag.
 - **`Map`** (`src/lib/map.zig`) loads grid dimensions and `init_tile_focus`
   from embedded map metadata and draws classic 2:1 diamond grid lines
   (tile width 32). `tileToWorld` projects grid coordinates into world space,
-  with the grid's geometric center at world origin, independent of window size.
+  with the grid's bounding box starting at world `(0,0)`, independent of window
+  size. Before the camera transform, the grid's top touches `y=0` and its left
+  touches `x=0`. The tile under the mouse is highlighted, accounting for camera
+  movement, zoom, and rotation.
 - **`InputHandler`** (`src/lib/input_handler.zig`) updates `Mouse` and
   `Keyboard` state. Both use a hash map keyed by a finite enum and store an
   incrementing press ID, which supports querying the most recently pressed
@@ -59,8 +62,9 @@ I/O handles, output writer, environment map, and shutdown flag.
 - On load, the camera's screen offset is set to the window center and its
   position starts at the center of `init_tile_focus`, a zero-based tile index
   from the grid's top corner. Thus `0,0` centers the first tile, not the entire
-  grid. Without an initial focus, the camera centers the whole grid. Resizing
-  keeps the current camera position centered without moving the world geometry.
+  grid. This camera shift moves the grid away from its untransformed screen-edge
+  alignment. Resizing keeps the current camera position centered without moving
+  the world geometry.
 - Camera state defaults to **Free**. **Fixed** returns from camera update
   immediately, so it does not process zoom, movement, or rotation.
 - Rotation is updated only in **Free** state when `snap_to_map` is `false`.
