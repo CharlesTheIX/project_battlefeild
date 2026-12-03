@@ -66,9 +66,7 @@ pub const App = struct {
         self.dice.roll(.D6, 20);
         const offset = getScreenDimensions().scale(0.5);
         self.camera.resize(offset);
-        if (self.map.init_tile_focus) |tile| {
-            self.camera.setMovementTarget(self.map.tileToWorld(tile.add(.init(0.5, 0.5))));
-        } else self.camera.setMovementTarget(.zero());
+        self.camera.setMovementTarget(self.map.tileToWorld(self.map.init_tile_focus.add(.init(0.5, 0.5))));
         std.debug.print("Rolled dice: {any}\n", .{self.dice.results});
     }
 

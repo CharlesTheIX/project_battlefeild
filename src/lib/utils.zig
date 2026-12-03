@@ -23,6 +23,12 @@ pub fn getTextWidth(allocator: std.mem.Allocator, font: ?rl.Font, text: []const 
     return @floatFromInt(rl.measureText(text_sentinel, font_size));
 }
 
+pub fn getTileDimensions() rl.Vector2 {
+    const tile_width: f32 = 32.0;
+    const tile_height = tile_width * 0.5;
+    return rl.Vector2.init(tile_width, tile_height);
+}
+
 pub fn invertScroll(scroll_ptr: *rl.Vector2) rl.Vector2 {
     return rl.Vector2{ .x = scroll_ptr.*.x * -1, .y = scroll_ptr.*.y * -1 };
 }

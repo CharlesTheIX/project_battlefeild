@@ -109,40 +109,28 @@ const ImageData = struct {
 };
 
 const MapData = struct {
-    width: u32,
-    height: u32,
-    init_tile_focus: rl.Vector2,
+    tile_count_x: u32 = 0,
+    tile_count_y: u32 = 0,
+    init_tile_focus: rl.Vector2 = .zero(),
 
     pub fn extractFromDataSlice(slice: []const u8) ?MapData {
-        var width: ?u32 = null;
-        var height: ?u32 = null;
-        var init_tile_focus: ?rl.Vector2 = null;
-        var map_data: MapData = .{ .width = 0, .height = 0, .init_tile_focus = .init(0, 0) };
+        var map_data: MapData = .{};
         var slice_it = std.mem.splitSequence(u8, slice, "\n");
         while (slice_it.next()) |line| {
             var key_value = std.mem.splitSequence(u8, line, "=");
             const key = key_value.next() orelse continue;
             const value = key_value.next() orelse continue;
-            if (std.mem.eql(u8, key, "width")) width = std.fmt.parseInt(u32, value, 10) catch continue;
-            if (std.mem.eql(u8, key, "height")) height = std.fmt.parseInt(u32, value, 10) catch continue;
+            if (std.mem.eql(u8, key, "tile_count_x")) map_data.tile_count_x = std.fmt.parseInt(u32, value, 10) catch continue;
+            if (std.mem.eql(u8, key, "tile_count_y")) map_data.tile_count_y = std.fmt.parseInt(u32, value, 10) catch continue;
             if (std.mem.eql(u8, key, "init_tile_focus")) {
                 var coords_it = std.mem.splitSequence(u8, value, ",");
                 const x = coords_it.next() orelse continue;
                 const y = coords_it.next() orelse continue;
                 const fx = std.fmt.parseFloat(f32, x) catch continue;
                 const fy = std.fmt.parseFloat(f32, y) catch continue;
-                init_tile_focus = rl.Vector2{ .x = fx, .y = fy };
+                map_data.init_tile_focus = rl.Vector2{ .x = fx, .y = fy };
             }
         }
-        if (width) |w| {
-            map_data.width = w;
-        } else return null;
-        if (height) |h| {
-            map_data.height = h;
-        } else return null;
-        if (init_tile_focus) |f| {
-            map_data.init_tile_focus = f;
-        } else return null;
         return map_data;
     }
 };
