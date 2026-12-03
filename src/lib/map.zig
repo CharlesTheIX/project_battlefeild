@@ -23,38 +23,39 @@ pub const Map = struct {
     }
 
     fn drawBackground(self: *const Map) void {
-        rl.drawRectanglePro(self.getMapRect(.{}), .zero(), 0.0, .red);
+        rl.drawRectanglePro(self.getMapRect(.{}), .zero(), 0.0, rl.Color.white.alpha(0.3));
     }
 
     fn drawHoveredTile(self: *const Map) void {
         if (self.hovered_tile) |tile| {
             const top = self.tileToWorld(tile);
+            const color = rl.Color.orange.alpha(0.3);
             const left = self.tileToWorld(tile.add(.init(0, 1)));
             const right = self.tileToWorld(tile.add(.init(1, 0)));
             const bottom = self.tileToWorld(tile.add(.init(1, 1)));
-            rl.drawTriangle(top, left, bottom, .yellow);
-            rl.drawTriangle(top, bottom, right, .yellow);
+            rl.drawTriangle(top, left, bottom, color);
+            rl.drawTriangle(top, bottom, right, color);
         }
     }
 
     fn drawTileGrid(self: *const Map) void {
         var x: u32 = 0;
+        var y: u32 = 0;
+        const color = rl.Color.orange.alpha(0.3);
         while (true) : (x += 1) {
             const offset_f32: f32 = @as(f32, @floatFromInt(x));
             const tile_count_y_f32: f32 = @as(f32, @floatFromInt(self.tile_count_y));
             const start = self.tileToWorld(.init(offset_f32, 0));
             const end = self.tileToWorld(.init(offset_f32, tile_count_y_f32));
-            rl.drawLineV(start, end, .green);
+            rl.drawLineV(start, end, color);
             if (x == self.tile_count_x) break;
         }
-
-        var y: u32 = 0;
         while (true) : (y += 1) {
             const offset_f32: f32 = @as(f32, @floatFromInt(y));
             const tile_count_x_f32: f32 = @as(f32, @floatFromInt(self.tile_count_x));
             const start = self.tileToWorld(.init(0, offset_f32));
             const end = self.tileToWorld(.init(tile_count_x_f32, offset_f32));
-            rl.drawLineV(start, end, .green);
+            rl.drawLineV(start, end, color);
             if (y == self.tile_count_y) break;
         }
     }
