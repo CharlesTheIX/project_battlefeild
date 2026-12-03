@@ -12,6 +12,10 @@ pub fn getCustomFont(allocator: std.mem.Allocator, opts: struct { size: u8 = 255
     return font;
 }
 
+pub fn getScreenDimensions() rl.Vector2 {
+    return rl.Vector2{ .x = @as(f32, @floatFromInt(rl.getScreenWidth())), .y = @as(f32, @floatFromInt(rl.getScreenHeight())) };
+}
+
 pub fn getTextWidth(allocator: std.mem.Allocator, font: ?rl.Font, text: []const u8, font_size: u8) f32 {
     const text_sentinel = sliceToSentinel(allocator, text);
     defer allocator.free(text_sentinel);

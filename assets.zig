@@ -1,10 +1,10 @@
 const std = @import("std");
 
 // Data
-pub const placeholder_data = @embedFile("assets/data/placeholder.txt");
+pub const map_1_data = @embedFile("assets/data/map_1.txt");
 
 // Images
-pub const placeholder_png = @embedFile("assets/images/placeholder.png");
+pub const map_1_png = @embedFile("assets/images/map_1.png");
 
 // Fonts
 pub const jetbrains_ttf = @embedFile("assets/fonts/JetBrains.ttf");

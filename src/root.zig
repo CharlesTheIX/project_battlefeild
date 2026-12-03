@@ -2,9 +2,10 @@ const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("lib/map.zig").Map;
 const Dice = @import("lib/dice.zig").Dice;
-const _Dev = @import("./_dev/root.zig").Dev;
+const _Dev = @import("_dev/root.zig").Dev;
 const Camera = @import("lib/camera.zig").Camera;
 const InputHandler = @import("lib/input_handler.zig").InputHandler;
+const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
 const writeLine = @import("lib/utils.zig").writeLine;
 
@@ -40,8 +41,8 @@ pub const App = struct {
     }
 
     pub fn init(ctx_ptr: *AppCtx) App {
-        const map = Map.init();
         const _dev = _Dev.init();
+        const map = Map.init(.Map1);
         const camera = Camera.init(.zero());
         const dice = Dice.init(ctx_ptr.allocator);
         const input_handler = InputHandler.init(ctx_ptr.allocator);
@@ -63,6 +64,11 @@ pub const App = struct {
         rl.initAudioDevice();
         self.font = getCustomFont(self.ctx_ptr.allocator, .{});
         self.dice.roll(.D6, 20);
+        const offset = getScreenDimensions().scale(0.5);
+        self.camera.resize(offset);
+        if (self.map.init_tile_focus) |tile| {
+            self.camera.setMovementTarget(self.map.tileToWorld(tile.add(.init(0.5, 0.5))));
+        } else self.camera.setMovementTarget(.zero());
         std.debug.print("Rolled dice: {any}\n", .{self.dice.results});
     }
 

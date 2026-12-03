@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
-const AssetData = @import("./assets.zig").AssetData;
-const sliceToSentinel = @import("./utils.zig").sliceToSentinel;
+const AssetData = @import("assets.zig").AssetData;
+const sliceToSentinel = @import("utils.zig").sliceToSentinel;
 
 pub const Draw = struct {
     pub fn assetImageTexture(

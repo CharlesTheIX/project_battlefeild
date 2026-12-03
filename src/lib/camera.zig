@@ -1,10 +1,10 @@
 const std = @import("std");
 const rl = @import("raylib");
-const MouseClick = @import("./mouse.zig").MouseClick;
-const KeyboardKey = @import("./keyboard.zig").KeyboardKey;
-const InputHandler = @import("./input_handler.zig").InputHandler;
-const invertScroll = @import("./utils.zig").invertScroll;
-const rotateVector = @import("./utils.zig").rotateVector;
+const MouseClick = @import("mouse.zig").MouseClick;
+const KeyboardKey = @import("keyboard.zig").KeyboardKey;
+const InputHandler = @import("input_handler.zig").InputHandler;
+const invertScroll = @import("utils.zig").invertScroll;
+const rotateVector = @import("utils.zig").rotateVector;
 
 pub const Camera = struct {
     zoom: CameraZoom,
