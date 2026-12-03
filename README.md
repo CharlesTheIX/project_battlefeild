@@ -1,0 +1,113 @@
+# Project Battlefield
+
+Project Battlefield is a Zig application built on raylib. The current app is a
+small isometric-grid prototype with camera controls, input tracking, embedded
+assets, dice utilities, and an optional developer overlay.
+
+## Build and run
+
+The project requires Zig 0.17.1 or later and fetches raylib through
+`raylib-zig`.
+
+```sh
+zig build
+zig build run
+```
+
+## Application flow
+
+`src/main.zig` creates an `AppCtx` using the process arena allocator, then
+initializes the `App`, parses arguments, loads raylib resources, and enters the
+update/draw loop. `App.deinit` releases app resources and closes the audio
+device and window when the loop ends.
+
+The main `App` owns a `Map`, `Dice`, `Camera`, and `InputHandler`, plus the
+developer overlay and optional custom font. `AppCtx` carries the allocator,
+I/O handles, output writer, environment map, and shutdown flag.
+
+## Main structs and utilities
+
+- **`Camera`** (`src/lib/camera.zig`) wraps a raylib `Camera2D` and tracks
+  movement, rotation, zoom, state, and map snapping. Its internal
+  `CameraMovement`, `CameraRotation`, and `CameraZoom` structs hold the
+  respective targets, speeds, interpolation settings, and input toggles.
+- **`Map`** (`src/lib/map.zig`) describes a grid (default 200 by 200, tile
+  width 32) and draws its isometric grid lines.
+- **`InputHandler`** (`src/lib/input_handler.zig`) updates `Mouse` and
+  `Keyboard` state. Both use a hash map keyed by a finite enum and store an
+  incrementing press ID, which supports querying the most recently pressed
+  input.
+- **`Dice` / `DiceType`** (`src/lib/dice.zig`) roll a requested count of
+  raylib-randomized dice and store the results in an allocator-owned byte
+  slice.
+- **`Timer`** (`src/lib/timer.zig`) tracks stopped, running, paused, and
+  finished states using elapsed seconds.
+- **`Draw`** (`src/lib/draw.zig`) contains text and embedded-image drawing
+  helpers. `utils.zig` provides font loading and text measurement, scroll
+  inversion, vector rotation, sentinel-slice conversion, and writer output.
+- **`AssetImage` / `AssetData`** (`src/lib/assets.zig`) resolve embedded image
+  bytes and image metadata. `assets.zig` embeds the placeholder image, its
+  metadata text, and JetBrains font at build time.
+- **`Dev`** (`src/_dev/root.zig`) supplies an overlay with FPS, input, camera,
+  and map screens. `Left Ctrl+D` opens it; `Left Ctrl+0` through `Left Ctrl+9`
+  select a screen while it is open, and `Escape` closes it.
+
+## Behavior and quirks
+
+- Camera state defaults to **Free**. **Fixed** returns from camera update
+  immediately, so it does not process zoom, movement, or rotation.
+- Rotation is updated only in **Free** state when `snap_to_map` is `false`.
+  In **Follow**, rotation is not updated.
+- With `snap_to_map` enabled in **Free**, rotation is skipped and the camera
+  attempts to clamp to a map rectangle. However, the current `App.update` call
+  passes no map rectangle, so snapping has no effect in the running app.
+- **Follow** zooms and interpolates toward the optional target. The current app
+  passes no target, leaving Follow without an externally supplied destination.
+- Middle mouse pans; WASD or arrow keys move the camera; Shift makes keyboard
+  movement faster and changes horizontal wheel input to zoom. Alt plus wheel
+  rotates. Brackets rotate and `=` / `-` adjust zoom. Zoom is clamped to 1–10.
+- `Draw.assetImageTexture` currently derives a full-image source rectangle;
+  its `src_rec` option is not used.
+- The developer overlay's map screen is currently an empty placeholder.
+- `Timer.reset` assigns `elapsed_time`, but the declared field is
+  `elapsed_time_sec`. The reset/restart path should be corrected before use.
+
+## Review: memory and performance
+
+This review covers the current application source, not third-party dependencies.
+No application code was changed as part of the review.
+
+### Findings
+
+1. **High — developer overlay allocations accumulate for the lifetime of the
+   app.** `main` passes the process arena allocator through `AppCtx`. While a
+   developer screen is visible, the draw functions format strings and create
+   sentinel copies every frame; `Draw.text` also creates a sentinel copy for
+   each call. Although these allocations are freed in the code, freeing from
+   an arena does not reclaim each allocation. Opening the overlay can therefore
+   grow memory continuously until the process exits. Use a frame-scoped arena
+   that is reset after drawing, or avoid per-frame heap allocations with
+   reusable/stack-backed formatting and sentinel data.
+2. **Low, conditional — repeated dice rolls retain old result buffers with
+   the current allocator.** `Dice.roll` frees the previous results before
+   allocating new ones, but `Dice` receives the process arena allocator, whose
+   individual frees do not reclaim memory. The app currently rolls only once
+   during load, so this is not presently an unbounded runtime loop; repeated
+   rolls would retain each previous buffer until shutdown. Use a reclaiming
+   allocator for replaceable buffers if rolls become a repeated operation.
+3. **Medium — map drawing submits every grid line every frame.** The default
+   map issues 402 line draw calls per frame, including lines outside the
+   visible region. This is modest at the current fixed dimensions, but scales
+   with map width and height. Consider view culling or batching if the map grows
+   or profiling shows this path is costly.
+4. **Low, conditional — the default font fallback is later unloaded.**
+   `getCustomFont` returns raylib's default font if loading the embedded font
+   fails, but `App.deinit` unloads whichever font is stored. That can release a
+   raylib-owned fallback as though it were an app-owned custom font. Track
+   whether the custom font loaded successfully and only unload owned fonts.
+
+### Validation
+
+`zig build` completed successfully during this review. This confirms the
+current build, but does not exercise the developer-overlay memory behavior or
+the `Timer.reset` path.
