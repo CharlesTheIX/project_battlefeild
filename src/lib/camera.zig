@@ -1,10 +1,12 @@
 const std = @import("std");
 const rl = @import("raylib");
+const Map = @import("map.zig").Map;
 const MouseClick = @import("mouse.zig").MouseClick;
 const KeyboardKey = @import("keyboard.zig").KeyboardKey;
 const InputHandler = @import("input_handler.zig").InputHandler;
 const invertScroll = @import("utils.zig").invertScroll;
 const rotateVector = @import("utils.zig").rotateVector;
+const getScreenDimensions = @import("utils.zig").getScreenDimensions;
 
 pub const Camera = struct {
     zoom: CameraZoom,
@@ -24,6 +26,13 @@ pub const Camera = struct {
         const movement = CameraMovement.init(.zero());
         const rl_camera = rl.Camera2D{ .zoom = zoom.target, .offset = offset, .rotation = rotation.target, .target = movement.target };
         return Camera{ .zoom = zoom, .rotation = rotation, .movement = movement, .rl_camera = rl_camera };
+    }
+
+    pub fn load(self: *Camera, map_ptr: *Map) void {
+        const camera_offset = getScreenDimensions().scale(0.5);
+        const camera_movement_target = map_ptr.*.tileToWorld(map_ptr.*.init_tile_focus.add(.init(0.5, 0.5)));
+        self.resize(camera_offset);
+        self.setMovementTarget(camera_movement_target);
     }
 
     pub fn resize(self: *Camera, offset: rl.Vector2) void {

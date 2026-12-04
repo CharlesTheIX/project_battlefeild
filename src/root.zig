@@ -35,17 +35,17 @@ pub const App = struct {
         rl.beginMode2D(self.camera.rl_camera);
         self.map.draw();
         rl.endMode2D();
-        self.map.drawSelection(self.camera.rl_camera);
+        self.map.selection.draw(self.camera.rl_camera);
         self._dev.draw(self);
         rl.endDrawing();
     }
 
     pub fn init(ctx_ptr: *AppCtx) App {
-        const _dev = _Dev.init();
-        const map = Map.init(ctx_ptr.allocator, .Map1);
         const camera = Camera.init(.zero());
+        const _dev = _Dev.init(ctx_ptr.allocator);
         const dice = Dice.init(ctx_ptr.allocator);
         const input_handler = InputHandler.init(ctx_ptr.allocator);
+        const map = Map.init(ctx_ptr.allocator, .Map1);
         return App{ .ctx_ptr = ctx_ptr, .map = map, .input_handler = input_handler, ._dev = _dev, .camera = camera, .dice = dice };
     }
 
@@ -62,10 +62,7 @@ pub const App = struct {
         rl.maximizeWindow();
         rl.setExitKey(.null);
         rl.initAudioDevice();
-        const camera_offset = getScreenDimensions().scale(0.5);
-        const camera_movement_target = self.map.tileToWorld(self.map.init_tile_focus.add(.init(0.5, 0.5)));
-        self.camera.resize(camera_offset);
-        self.camera.setMovementTarget(camera_movement_target);
+        self.camera.load(&self.map);
         self.font = getCustomFont(self.ctx_ptr.allocator, .{});
     }
 

@@ -16,10 +16,11 @@ const init_pos_y: u8 = 32;
 
 pub const Dev = struct {
     active_screen: ?u8 = null,
-    keyboard_input_timer: Timer = Timer.init(1.0),
+    frame_arena: std.heap.ArenaAllocator,
+    keyboard_input_timer: Timer = Timer.init(0.5),
 
     pub fn deinit(self: *Dev) void {
-        _ = self;
+        self.frame_arena.deinit();
     }
 
     pub fn draw(self: *Dev, app_ptr: *App) void {
@@ -31,7 +32,7 @@ pub const Dev = struct {
             const font = app_ptr.*.font;
             const map_ptr = &app_ptr.*.map;
             const camera_ptr = &app_ptr.*.camera;
-            const allocator = app_ptr.*.ctx_ptr.*.allocator;
+            const allocator = self.frame_arena.allocator();
             const input_handler_ptr = &app_ptr.*.input_handler;
             switch (screen) {
                 0 => drawInitScreen(allocator, &pos, font),
@@ -40,7 +41,9 @@ pub const Dev = struct {
                 3 => drawMapScreen(allocator, &pos, map_ptr, input_handler_ptr, camera_ptr, font),
                 else => {},
             }
-        } else return;
+            const reset_frame_arena = self.frame_arena.reset(.retain_capacity);
+            if (!reset_frame_arena) std.log.warn("Failed to retain developer overlay arena capacity", .{});
+        }
     }
 
     fn drawCameraScreen(allocator: std.mem.Allocator, pos: *rl.Vector2, camera_ptr: *Camera, font: ?rl.Font) void {
@@ -417,7 +420,7 @@ pub const Dev = struct {
         allocator.free(mouse_pos_sentinel);
 
         label = "-- Map Selection Dragging";
-        const selection_dragging = std.fmt.allocPrint(allocator, "{s}: {s}", .{ label, if (map_ptr.*.selection_dragging) "true" else "false" }) catch "unknown";
+        const selection_dragging = std.fmt.allocPrint(allocator, "{s}: {s}", .{ label, if (map_ptr.*.selection.dragging) "true" else "false" }) catch "unknown";
         const selection_dragging_sentinel = sliceToSentinel(allocator, selection_dragging);
         Draw.text(allocator, font, selection_dragging_sentinel, pos.*, .{ .font_size = font_size });
         pos.y += 32;
@@ -425,15 +428,31 @@ pub const Dev = struct {
         allocator.free(selection_dragging_sentinel);
 
         label = "-- Map Selection Start";
-        const selection_start = if (map_ptr.*.selection_start) |tile| std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, tile.x, tile.y }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
+        const selection_start = if (map_ptr.*.selection.start) |tile| std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, tile.x, tile.y }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
         const selection_start_sentinel = sliceToSentinel(allocator, selection_start);
         Draw.text(allocator, font, selection_start_sentinel, pos.*, .{ .font_size = font_size });
         pos.y += 32;
         allocator.free(selection_start);
         allocator.free(selection_start_sentinel);
 
+        label = "-- Map Selection Start Screen";
+        const selection_start_screen = std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, map_ptr.*.selection.start_screen.x, map_ptr.*.selection.start_screen.y }) catch "unknown";
+        const selection_start_screen_sentinel = sliceToSentinel(allocator, selection_start_screen);
+        Draw.text(allocator, font, selection_start_screen_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_start_screen);
+        allocator.free(selection_start_screen_sentinel);
+
+        label = "-- Map Selection Start Tile";
+        const selection_start_tile = if (map_ptr.*.selection.start_tile) |tile| std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, tile.x, tile.y }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
+        const selection_start_tile_sentinel = sliceToSentinel(allocator, selection_start_tile);
+        Draw.text(allocator, font, selection_start_tile_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_start_tile);
+        allocator.free(selection_start_tile_sentinel);
+
         label = "-- Map Selection End";
-        const selection_end = std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, map_ptr.*.selection_end.x, map_ptr.*.selection_end.y }) catch "unknown";
+        const selection_end = std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, map_ptr.*.selection.end.x, map_ptr.*.selection.end.y }) catch "unknown";
         const selection_end_sentinel = sliceToSentinel(allocator, selection_end);
         Draw.text(allocator, font, selection_end_sentinel, pos.*, .{ .font_size = font_size });
         pos.y += 32;
@@ -441,16 +460,32 @@ pub const Dev = struct {
         allocator.free(selection_end_sentinel);
 
         label = "-- Map Selection Rect";
-        const selection_rect = if (map_ptr.*.getSelectionRect()) |s_rect| std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, s_rect.x, s_rect.y, s_rect.width, s_rect.height }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
+        const selection_rect = if (map_ptr.*.selection.getWorldSelectionRect(camera_ptr.*.rl_camera)) |s_rect| std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, s_rect.x, s_rect.y, s_rect.width, s_rect.height }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
         const selection_rect_sentinel = sliceToSentinel(allocator, selection_rect);
         Draw.text(allocator, font, selection_rect_sentinel, pos.*, .{ .font_size = font_size });
         pos.y += 32;
         allocator.free(selection_rect);
         allocator.free(selection_rect_sentinel);
+
+        label = "-- Map Selection Preview Tiles";
+        const selection_preview = std.fmt.allocPrint(allocator, "{s}: {d}", .{ label, map_ptr.*.selection.preview.items.len }) catch "unknown";
+        const selection_preview_sentinel = sliceToSentinel(allocator, selection_preview);
+        Draw.text(allocator, font, selection_preview_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_preview);
+        allocator.free(selection_preview_sentinel);
+
+        label = "-- Map Selection Selected Tiles";
+        const selection_selected = std.fmt.allocPrint(allocator, "{s}: {d}", .{ label, map_ptr.*.selection.selected_tiles.items.len }) catch "unknown";
+        const selection_selected_sentinel = sliceToSentinel(allocator, selection_selected);
+        Draw.text(allocator, font, selection_selected_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(selection_selected);
+        allocator.free(selection_selected_sentinel);
     }
 
-    pub fn init() Dev {
-        return Dev{};
+    pub fn init(allocator: std.mem.Allocator) Dev {
+        return Dev{ .frame_arena = std.heap.ArenaAllocator.init(allocator) };
     }
 
     pub fn update(self: *Dev, app: *App) void {

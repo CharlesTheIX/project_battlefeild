@@ -96,15 +96,10 @@ No application code was changed as part of the review.
 
 ### Findings
 
-1. **High — developer overlay allocations accumulate for the lifetime of the
-   app.** `main` passes the process arena allocator through `AppCtx`. While a
-   developer screen is visible, the draw functions format strings and create
-   sentinel copies every frame; `Draw.text` also creates a sentinel copy for
-   each call. Although these allocations are freed in the code, freeing from
-   an arena does not reclaim each allocation. Opening the overlay can therefore
-   grow memory continuously until the process exits. Use a frame-scoped arena
-   that is reset after drawing, or avoid per-frame heap allocations with
-   reusable/stack-backed formatting and sentinel data.
+1. **Fixed — developer overlay allocations are frame-scoped.** `Dev` owns an
+   arena allocator for developer draw temporaries. It is reset after each
+   active overlay draw and retains capacity for subsequent frames, preventing
+   repeated formatting and sentinel allocations from accumulating.
 2. **Low, conditional — repeated dice rolls retain old result buffers with
    the current allocator.** `Dice.roll` frees the previous results before
    allocating new ones, but `Dice` receives the process arena allocator, whose
