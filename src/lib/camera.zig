@@ -13,7 +13,7 @@ pub const Camera = struct {
     rl_camera: rl.Camera2D,
     rotation: CameraRotation,
     movement: CameraMovement,
-    snap_to_map: bool = true,
+    snap_to_map: bool = false,
     state: CameraState = .Free,
 
     pub fn deinit(self: *Camera) void {

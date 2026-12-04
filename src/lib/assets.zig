@@ -1,5 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
+const MapType = @import("utils.zig").MapType;
 
 pub const AssetData = enum {
     Map1,
@@ -111,6 +112,7 @@ const ImageData = struct {
 const MapData = struct {
     tile_count_x: u32 = 0,
     tile_count_y: u32 = 0,
+    map_type: MapType = .Isometric,
     init_tile_focus: rl.Vector2 = .zero(),
 
     pub fn extractFromDataSlice(slice: []const u8) ?MapData {
@@ -122,6 +124,10 @@ const MapData = struct {
             const value = key_value.next() orelse continue;
             if (std.mem.eql(u8, key, "tile_count_x")) map_data.tile_count_x = std.fmt.parseInt(u32, value, 10) catch continue;
             if (std.mem.eql(u8, key, "tile_count_y")) map_data.tile_count_y = std.fmt.parseInt(u32, value, 10) catch continue;
+            if (std.mem.eql(u8, key, "map_type")) {
+                const map_type = MapType.fromSlice(value);
+                if (map_type != .Invalid) map_data.map_type = map_type;
+            }
             if (std.mem.eql(u8, key, "init_tile_focus")) {
                 var coords_it = std.mem.splitSequence(u8, value, ",");
                 const x = coords_it.next() orelse continue;

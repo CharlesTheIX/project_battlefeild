@@ -1,6 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Camera = @import("camera.zig").Camera;
+const MapType = @import("utils.zig").MapType;
 const AssetData = @import("assets.zig").AssetData;
 const InputHandler = @import("input_handler.zig").InputHandler;
 const getTileDimensions = @import("utils.zig").getTileDimensions;
@@ -37,7 +38,7 @@ const MapSelection = struct {
         return rl.Rectangle.init(@min(start.x, end.x), @min(start.y, end.y), @abs(start.x - end.x), @abs(start.y - end.y));
     }
 
-    fn tileIsSelected(tile: rl.Vector2, corners: [4]rl.Vector2) bool {
+    fn tileIsSelected(tile: rl.Vector2, corners: [4]rl.Vector2, map_type: MapType) bool {
         var count: usize = corners.len;
         var polygon: [8]rl.Vector2 = undefined;
         for (corners, 0..) |corner, i| polygon[i] = corner.subtract(tile);
@@ -70,7 +71,11 @@ const MapSelection = struct {
             const next = polygon[(i + 1) % count];
             twice_area += point.x * next.y - next.x * point.y;
         }
-        return @abs(twice_area) >= 1.0 - 0.0001;
+        // twice_area is double the fraction of the tile covered by the selection.
+        return switch (map_type) {
+            .Orthographic => @abs(twice_area) > 0.0001,
+            else => @abs(twice_area) >= 1.0 - 0.0001,
+        };
     }
 
     fn tileEdgeDistance(point: rl.Vector2, edge: usize) f32 {
@@ -148,9 +153,14 @@ const MapSelection = struct {
             var y = start_y;
             while (y < end_y) : (y += 1) {
                 const tile = rl.Vector2.init(@floatFromInt(x), @floatFromInt(y));
-                if (tileIsSelected(tile, corners)) self.preview.append(map.allocator, tile) catch @panic("Failed to store tile selection");
+                if (tileIsSelected(tile, corners, map.map_type)) self.preview.append(map.allocator, tile) catch @panic("Failed to store tile selection");
             }
         }
+    }
+
+    pub fn clearData(self: *MapSelection) void {
+        self.preview.clearRetainingCapacity();
+        self.selected_tiles.clearRetainingCapacity();
     }
 };
 
@@ -159,6 +169,7 @@ pub const Map = struct {
     tile_count_y: u32 = 0,
     allocator: std.mem.Allocator,
     selection: MapSelection = .{},
+    map_type: MapType = .Isometric,
     hovered_tile: ?rl.Vector2 = null,
     init_tile_focus: rl.Vector2 = .zero(),
 
@@ -226,12 +237,13 @@ pub const Map = struct {
     }
 
     pub fn getMapRect(self: *const Map, opts: struct { buffer_tiles_x: u32 = 0, buffer_tiles_y: u32 = 0 }) rl.Rectangle {
-        const tile_dims = getTileDimensions();
+        const tile_size = getTileDimensions(self.map_type);
         const tile_count_x_f32 = @as(f32, @floatFromInt(self.tile_count_x + opts.buffer_tiles_x));
         const tile_count_y_f32 = @as(f32, @floatFromInt(self.tile_count_y + opts.buffer_tiles_y));
-        const width = (tile_count_x_f32 + tile_count_y_f32) * tile_dims.x * 0.5;
-        const height = (tile_count_x_f32 + tile_count_y_f32) * tile_dims.y * 0.5;
-        return rl.Rectangle.init(0, 0, width, height);
+        return switch (self.map_type) {
+            .Orthographic => .init(0, 0, tile_count_x_f32 * tile_size.x, tile_count_y_f32 * tile_size.y),
+            else => .init(0, 0, (tile_count_x_f32 + tile_count_y_f32) * tile_size.x * 0.5, (tile_count_x_f32 + tile_count_y_f32) * tile_size.y * 0.5),
+        };
     }
 
     pub fn getMapCentre(self: *const Map) rl.Vector2 {
@@ -242,8 +254,18 @@ pub const Map = struct {
 
     pub fn init(allocator: std.mem.Allocator, asset_data: AssetData) Map {
         const map_data = asset_data.toMapData();
-        if (map_data) |d| return Map{ .allocator = allocator, .tile_count_x = d.tile_count_x, .tile_count_y = d.tile_count_y, .init_tile_focus = d.init_tile_focus };
+        if (map_data) |d| return Map{ .allocator = allocator, .tile_count_x = d.tile_count_x, .tile_count_y = d.tile_count_y, .init_tile_focus = d.init_tile_focus, .map_type = d.map_type };
         return Map{ .allocator = allocator };
+    }
+
+    pub fn load(self: *Map, asset_data: AssetData) void {
+        self.selection.clearData();
+        const map_data = asset_data.toMapData();
+        if (map_data) |d| {
+            self.tile_count_x = d.tile_count_x;
+            self.tile_count_y = d.tile_count_y;
+            self.init_tile_focus = d.init_tile_focus;
+        }
     }
 
     fn mousePosToMapTile(self: *const Map, input_handler_ptr: *InputHandler, rl_camera: rl.Camera2D) ?rl.Vector2 {
@@ -259,11 +281,16 @@ pub const Map = struct {
     }
 
     pub fn tileToWorld(self: *const Map, tile: rl.Vector2) rl.Vector2 {
-        const tile_dims = getTileDimensions();
-        const tile_count_y_f32: f32 = @as(f32, @floatFromInt(self.tile_count_y));
-        const y = (tile.x + tile.y) * tile_dims.y * 0.5;
-        const x = (tile.x - tile.y + tile_count_y_f32) * tile_dims.x * 0.5;
-        return rl.Vector2.init(x, y);
+        const tile_size = getTileDimensions(self.map_type);
+        switch (self.map_type) {
+            .Orthographic => return rl.Vector2.init(tile.x * tile_size.x, tile.y * tile_size.y),
+            else => {
+                const tile_count_y_f32: f32 = @as(f32, @floatFromInt(self.tile_count_y));
+                const y = (tile.x + tile.y) * tile_size.y * 0.5;
+                const x = (tile.x - tile.y + tile_count_y_f32) * tile_size.x * 0.5;
+                return rl.Vector2.init(x, y);
+            },
+        }
     }
 
     pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera) void {
@@ -281,9 +308,14 @@ pub const Map = struct {
     }
 
     fn worldToTile(self: *const Map, world_pos: rl.Vector2) rl.Vector2 {
-        const tile_dims = getTileDimensions();
-        const y = world_pos.y / (tile_dims.y * 0.5);
-        const x = world_pos.x / (tile_dims.x * 0.5) - @as(f32, @floatFromInt(self.tile_count_y));
-        return .init((x + y) * 0.5, (y - x) * 0.5);
+        const tile_size = getTileDimensions(self.map_type);
+        switch (self.map_type) {
+            .Orthographic => return .init(world_pos.x / tile_size.x, world_pos.y / tile_size.y),
+            else => {
+                const y = world_pos.y / (tile_size.y * 0.5);
+                const x = world_pos.x / (tile_size.x * 0.5) - @as(f32, @floatFromInt(self.tile_count_y));
+                return .init((x + y) * 0.5, (y - x) * 0.5);
+            },
+        }
     }
 };

@@ -1,6 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
 
+const tile_size = 32;
+
 pub fn getCustomFont(allocator: std.mem.Allocator, opts: struct { size: u8 = 255 }) rl.Font {
     const size = opts.size;
     const font_size_i32 = @as(i32, @intCast(size));
@@ -23,15 +25,38 @@ pub fn getTextWidth(allocator: std.mem.Allocator, font: ?rl.Font, text: []const 
     return @floatFromInt(rl.measureText(text_sentinel, font_size));
 }
 
-pub fn getTileDimensions() rl.Vector2 {
-    const tile_width: f32 = 32.0;
-    const tile_height = tile_width * 0.5;
+pub fn getTileDimensions(map_type: MapType) rl.Vector2 {
+    var tile_height = @as(f32, @floatFromInt(tile_size));
+    const tile_width: f32 = @as(f32, @floatFromInt(tile_size));
+    switch (map_type) {
+        .Orthographic => {},
+        else => tile_height = tile_width * 0.5,
+    }
     return rl.Vector2.init(tile_width, tile_height);
 }
 
 pub fn invertScroll(scroll_ptr: *rl.Vector2) rl.Vector2 {
     return rl.Vector2{ .x = scroll_ptr.*.x * -1, .y = scroll_ptr.*.y * -1 };
 }
+
+pub const MapType = enum {
+    Invalid,
+    Isometric,
+    Orthographic,
+    pub fn fromSlice(slice: []const u8) MapType {
+        if (std.mem.eql(u8, slice, "isometric")) return .Isometric;
+        if (std.mem.eql(u8, slice, "orthographic")) return .Orthographic;
+        return .Invalid;
+    }
+    pub fn toSlice(self: MapType, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
+        return switch (self) {
+            .Isometric => if (c == .Upper) "Isometric" else "isometric",
+            .Orthographic => if (c == .Upper) "Orthographic" else "orthographic",
+            .Invalid => if (c == .Upper) "Invalid" else "invalid",
+        };
+    }
+};
 
 pub fn rotateVector(v: rl.Vector2, angle_degrees: f32) rl.Vector2 {
     const angle_radians = angle_degrees * std.math.pi / 180.0;
