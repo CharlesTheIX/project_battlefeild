@@ -5,6 +5,7 @@ const Map = @import("../lib/map.zig").Map;
 const Draw = @import("../lib/draw.zig").Draw;
 const Timer = @import("../lib/timer.zig").Timer;
 const Camera = @import("../lib/camera.zig").Camera;
+const MainHub = @import("../lib/main_hub.zig").MainHub;
 const MouseClick = @import("../lib/mouse.zig").MouseClick;
 const KeyboardKey = @import("../lib/keyboard.zig").KeyboardKey;
 const InputHandler = @import("../lib/input_handler.zig").InputHandler;
@@ -32,6 +33,7 @@ pub const Dev = struct {
             const font = app_ptr.*.font;
             const map_ptr = &app_ptr.*.map;
             const camera_ptr = &app_ptr.*.camera;
+            const main_hub_ptr = &app_ptr.*.main_hub;
             const allocator = self.frame_arena.allocator();
             const input_handler_ptr = &app_ptr.*.input_handler;
             switch (screen) {
@@ -39,6 +41,7 @@ pub const Dev = struct {
                 1 => drawInputHandlerScreen(allocator, &pos, input_handler_ptr, font),
                 2 => drawCameraScreen(allocator, &pos, camera_ptr, font),
                 3 => drawMapScreen(allocator, &pos, map_ptr, input_handler_ptr, camera_ptr, font),
+                4 => drawMainHubScreen(allocator, &pos, main_hub_ptr, font),
                 else => {},
             }
             const reset_frame_arena = self.frame_arena.reset(.retain_capacity);
@@ -356,6 +359,15 @@ pub const Dev = struct {
         allocator.free(mouse_scroll_sentinel);
     }
 
+    fn drawMainHubScreen(allocator: std.mem.Allocator, pos: *rl.Vector2, main_hub_ptr: *MainHub, font: ?rl.Font) void {
+        _ = main_hub_ptr;
+        Draw.text(allocator, font, "Main Hub", pos.*, .{});
+        pos.y += 48;
+        const font_size: u8 = 24;
+        _ = font_size;
+        // Add more drawing logic for the main hub screen here
+    }
+
     fn drawMapScreen(allocator: std.mem.Allocator, pos: *rl.Vector2, map_ptr: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, font: ?rl.Font) void {
         Draw.text(allocator, font, "Map", pos.*, .{});
         pos.y += 48;
@@ -393,14 +405,14 @@ pub const Dev = struct {
         allocator.free(map_centre);
         allocator.free(map_centre_sentinel);
 
-        label = "-- Map Rect";
-        const rect = map_ptr.*.getMapRect(.{});
-        const map_rect = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, rect.x, rect.y, rect.width, rect.height }) catch "unknown";
-        const map_rect_sentinel = sliceToSentinel(allocator, map_rect);
-        Draw.text(allocator, font, map_rect_sentinel, pos.*, .{ .font_size = font_size });
+        label = "-- Map Rec";
+        const rec = map_ptr.*.getMapRec(.{});
+        const map_rec = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, rec.x, rec.y, rec.width, rec.height }) catch "unknown";
+        const map_rec_sentinel = sliceToSentinel(allocator, map_rec);
+        Draw.text(allocator, font, map_rec_sentinel, pos.*, .{ .font_size = font_size });
         pos.y += 32;
-        allocator.free(map_rect);
-        allocator.free(map_rect_sentinel);
+        allocator.free(map_rec);
+        allocator.free(map_rec_sentinel);
 
         label = "-- Map Hovered Tile";
         const hovered_tile = if (map_ptr.*.hovered_tile) |tile| std.fmt.allocPrint(allocator, "{s}: ({d}, {d})", .{ label, tile.x, tile.y }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
@@ -459,13 +471,13 @@ pub const Dev = struct {
         allocator.free(selection_end);
         allocator.free(selection_end_sentinel);
 
-        label = "-- Map Selection Rect";
-        const selection_rect = if (map_ptr.*.selection.getWorldSelectionRect(camera_ptr.*.rl_camera)) |s_rect| std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, s_rect.x, s_rect.y, s_rect.width, s_rect.height }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
-        const selection_rect_sentinel = sliceToSentinel(allocator, selection_rect);
-        Draw.text(allocator, font, selection_rect_sentinel, pos.*, .{ .font_size = font_size });
+        label = "-- Map Selection Rec";
+        const selection_rec = if (map_ptr.*.selection.getWorldSelectionRec(camera_ptr.*.rl_camera)) |s_rec| std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, s_rec.x, s_rec.y, s_rec.width, s_rec.height }) catch "unknown" else std.fmt.allocPrint(allocator, "{s}: null", .{label}) catch "unknown";
+        const selection_rec_sentinel = sliceToSentinel(allocator, selection_rec);
+        Draw.text(allocator, font, selection_rec_sentinel, pos.*, .{ .font_size = font_size });
         pos.y += 32;
-        allocator.free(selection_rect);
-        allocator.free(selection_rect_sentinel);
+        allocator.free(selection_rec);
+        allocator.free(selection_rec_sentinel);
 
         label = "-- Map Selection Preview Tiles";
         const selection_preview = std.fmt.allocPrint(allocator, "{s}: {d}", .{ label, map_ptr.*.selection.preview.items.len }) catch "unknown";

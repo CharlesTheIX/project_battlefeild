@@ -1,168 +1,12 @@
 const std = @import("std");
 const rl = @import("raylib");
+const Draw = @import("draw.zig").Draw;
 const Camera = @import("camera.zig").Camera;
 const MapType = @import("utils.zig").MapType;
 const AssetData = @import("assets.zig").AssetData;
 const InputHandler = @import("input_handler.zig").InputHandler;
+const MapSelection = @import("map_selection.zig").MapSelection;
 const getTileDimensions = @import("utils.zig").getTileDimensions;
-
-const MapSelection = struct {
-    dragging: bool = false,
-    start: ?rl.Vector2 = null,
-    end: rl.Vector2 = .zero(),
-    start_tile: ?rl.Vector2 = null,
-    start_screen: rl.Vector2 = .zero(),
-    preview: std.ArrayList(rl.Vector2) = .empty,
-    selected_tiles: std.ArrayList(rl.Vector2) = .empty,
-
-    pub fn deinit(self: *MapSelection, allocator: std.mem.Allocator) void {
-        self.preview.deinit(allocator);
-        self.selected_tiles.deinit(allocator);
-    }
-
-    pub fn draw(self: *const MapSelection, rl_camera: rl.Camera2D) void {
-        if (!self.dragging) return;
-        const rect = self.getScreenSelectionRect(rl_camera) orelse return;
-        rl.drawRectangleRec(rect, rl.Color.orange.alpha(0.12));
-        rl.drawRectangleLinesEx(rect, 4.0, rl.Color.orange);
-    }
-
-    fn getScreenSelectionRect(self: *const MapSelection, rl_camera: rl.Camera2D) ?rl.Rectangle {
-        const start = rl.getWorldToScreen2D(self.start orelse return null, rl_camera);
-        return rl.Rectangle.init(@min(start.x, self.end.x), @min(start.y, self.end.y), @abs(start.x - self.end.x), @abs(start.y - self.end.y));
-    }
-
-    pub fn getWorldSelectionRect(self: *const MapSelection, rl_camera: rl.Camera2D) ?rl.Rectangle {
-        const start = self.start orelse return null;
-        const end = rl.getScreenToWorld2D(self.end, rl_camera);
-        return rl.Rectangle.init(@min(start.x, end.x), @min(start.y, end.y), @abs(start.x - end.x), @abs(start.y - end.y));
-    }
-
-    fn tileIsSelected(tile: rl.Vector2, corners: [4]rl.Vector2, map_type: MapType) bool {
-        var count: usize = corners.len;
-        var polygon: [8]rl.Vector2 = undefined;
-        for (corners, 0..) |corner, i| polygon[i] = corner.subtract(tile);
-        for (0..4) |edge| {
-            if (count < 3) return false;
-            var clipped_count: usize = 0;
-            var clipped: [8]rl.Vector2 = undefined;
-            var previous = polygon[count - 1];
-            var previous_distance = tileEdgeDistance(previous, edge);
-            for (polygon[0..count]) |current| {
-                const distance = tileEdgeDistance(current, edge);
-                if ((distance >= 0) != (previous_distance >= 0)) {
-                    const t = previous_distance / (previous_distance - distance);
-                    clipped[clipped_count] = previous.add(current.subtract(previous).scale(t));
-                    clipped_count += 1;
-                }
-                if (distance >= 0) {
-                    clipped[clipped_count] = current;
-                    clipped_count += 1;
-                }
-                previous = current;
-                previous_distance = distance;
-            }
-            polygon = clipped;
-            count = clipped_count;
-        }
-        if (count < 3) return false;
-        var twice_area: f32 = 0;
-        for (polygon[0..count], 0..) |point, i| {
-            const next = polygon[(i + 1) % count];
-            twice_area += point.x * next.y - next.x * point.y;
-        }
-        // twice_area is double the fraction of the tile covered by the selection.
-        return switch (map_type) {
-            .Orthographic => @abs(twice_area) > 0.0001,
-            else => @abs(twice_area) >= 1.0 - 0.0001,
-        };
-    }
-
-    fn tileEdgeDistance(point: rl.Vector2, edge: usize) f32 {
-        return switch (edge) {
-            0 => point.x,
-            1 => 1.0 - point.x,
-            2 => point.y,
-            3 => 1.0 - point.y,
-            else => unreachable,
-        };
-    }
-
-    pub fn update(self: *MapSelection, map: *const Map, mouse_pos: rl.Vector2, rl_camera: rl.Camera2D, active: bool, pressed: bool, down: bool) void {
-        if (!active) {
-            self.start = null;
-            self.dragging = false;
-            self.preview.clearRetainingCapacity();
-            return;
-        }
-        if (pressed) {
-            self.dragging = false;
-            self.start_screen = mouse_pos;
-            self.start_tile = map.hovered_tile;
-            self.start = rl.getScreenToWorld2D(mouse_pos, rl_camera);
-        }
-        if (self.start == null) return;
-
-        self.end = mouse_pos;
-        const delta = mouse_pos.subtract(self.start_screen);
-        if (delta.x * delta.x + delta.y * delta.y >= 16) self.dragging = true;
-        if (self.dragging) self.updatePreview(map, rl_camera);
-
-        if (!down) {
-            if (self.dragging) {
-                std.mem.swap(std.ArrayList(rl.Vector2), &self.selected_tiles, &self.preview);
-            } else {
-                self.selected_tiles.clearRetainingCapacity();
-                if (self.start_tile) |tile| {
-                    self.selected_tiles.append(map.allocator, tile) catch @panic("Failed to store tile selection");
-                }
-            }
-            self.start = null;
-            self.dragging = false;
-            self.preview.clearRetainingCapacity();
-        }
-    }
-
-    fn updatePreview(self: *MapSelection, map: *const Map, rl_camera: rl.Camera2D) void {
-        self.preview.clearRetainingCapacity();
-        const rect = self.getScreenSelectionRect(rl_camera) orelse return;
-        if (rect.width == 0 or rect.height == 0) return;
-        const screen_corners = [4]rl.Vector2{
-            .init(rect.x, rect.y),
-            .init(rect.x + rect.width, rect.y),
-            .init(rect.x + rect.width, rect.y + rect.height),
-            .init(rect.x, rect.y + rect.height),
-        };
-
-        var max = rl.Vector2.zero();
-        var corners: [4]rl.Vector2 = undefined;
-        var min = rl.Vector2.init(@floatFromInt(map.tile_count_x), @floatFromInt(map.tile_count_y));
-        for (screen_corners, 0..) |corner, i| {
-            corners[i] = map.worldToTile(rl.getScreenToWorld2D(corner, rl_camera));
-            min.x = @min(min.x, corners[i].x);
-            min.y = @min(min.y, corners[i].y);
-            max.x = @max(max.x, corners[i].x);
-            max.y = @max(max.y, corners[i].y);
-        }
-        const start_x: u32 = @intFromFloat(@max(0, @floor(min.x)));
-        const start_y: u32 = @intFromFloat(@max(0, @floor(min.y)));
-        const end_x: u32 = @intFromFloat(@min(@as(f32, @floatFromInt(map.tile_count_x)), @max(0, @ceil(max.x))));
-        const end_y: u32 = @intFromFloat(@min(@as(f32, @floatFromInt(map.tile_count_y)), @max(0, @ceil(max.y))));
-        var x = start_x;
-        while (x < end_x) : (x += 1) {
-            var y = start_y;
-            while (y < end_y) : (y += 1) {
-                const tile = rl.Vector2.init(@floatFromInt(x), @floatFromInt(y));
-                if (tileIsSelected(tile, corners, map.map_type)) self.preview.append(map.allocator, tile) catch @panic("Failed to store tile selection");
-            }
-        }
-    }
-
-    pub fn clearData(self: *MapSelection) void {
-        self.preview.clearRetainingCapacity();
-        self.selected_tiles.clearRetainingCapacity();
-    }
-};
 
 pub const Map = struct {
     tile_count_x: u32 = 0,
@@ -198,7 +42,7 @@ pub const Map = struct {
     }
 
     fn drawBackground(self: *const Map) void {
-        rl.drawRectanglePro(self.getMapRect(.{}), .zero(), 0.0, rl.Color.white.alpha(0.3));
+        Draw.rectangle(self.getMapRec(.{}), .{ .color = rl.Color.white.alpha(0.3) });
     }
 
     fn drawHoveredTile(self: *const Map) void {
@@ -236,7 +80,7 @@ pub const Map = struct {
         rl.drawTriangle(top, bottom, right, color);
     }
 
-    pub fn getMapRect(self: *const Map, opts: struct { buffer_tiles_x: u32 = 0, buffer_tiles_y: u32 = 0 }) rl.Rectangle {
+    pub fn getMapRec(self: *const Map, opts: struct { buffer_tiles_x: u32 = 0, buffer_tiles_y: u32 = 0 }) rl.Rectangle {
         const tile_size = getTileDimensions(self.map_type);
         const tile_count_x_f32 = @as(f32, @floatFromInt(self.tile_count_x + opts.buffer_tiles_x));
         const tile_count_y_f32 = @as(f32, @floatFromInt(self.tile_count_y + opts.buffer_tiles_y));
@@ -307,7 +151,7 @@ pub const Map = struct {
         );
     }
 
-    fn worldToTile(self: *const Map, world_pos: rl.Vector2) rl.Vector2 {
+    pub fn worldToTile(self: *const Map, world_pos: rl.Vector2) rl.Vector2 {
         const tile_size = getTileDimensions(self.map_type);
         switch (self.map_type) {
             .Orthographic => return .init(world_pos.x / tile_size.x, world_pos.y / tile_size.y),

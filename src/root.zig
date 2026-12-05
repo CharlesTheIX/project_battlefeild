@@ -4,6 +4,7 @@ const Map = @import("lib/map.zig").Map;
 const Dice = @import("lib/dice.zig").Dice;
 const _Dev = @import("_dev/root.zig").Dev;
 const Camera = @import("lib/camera.zig").Camera;
+const MainHub = @import("lib/main_hub.zig").MainHub;
 const InputHandler = @import("lib/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
@@ -15,6 +16,7 @@ pub const App = struct {
     dice: Dice,
     camera: Camera,
     ctx_ptr: *AppCtx,
+    main_hub: MainHub,
     font: ?rl.Font = null,
     input_handler: InputHandler,
 
@@ -23,6 +25,7 @@ pub const App = struct {
         self.map.deinit();
         self.dice.deinit();
         self.camera.deinit();
+        self.main_hub.deinit();
         self.input_handler.deinit();
         if (self.font) |font| rl.unloadFont(font);
         rl.closeAudioDevice();
@@ -36,17 +39,27 @@ pub const App = struct {
         self.map.draw();
         rl.endMode2D();
         self.map.selection.draw(self.camera.rl_camera);
+        self.main_hub.draw();
         self._dev.draw(self);
         rl.endDrawing();
     }
 
     pub fn init(ctx_ptr: *AppCtx) App {
+        const main_hub = MainHub.init();
         const camera = Camera.init(.zero());
         const _dev = _Dev.init(ctx_ptr.allocator);
         const dice = Dice.init(ctx_ptr.allocator);
         const input_handler = InputHandler.init(ctx_ptr.allocator);
         const map = Map.init(ctx_ptr.allocator, .Map1);
-        return App{ .ctx_ptr = ctx_ptr, .map = map, .input_handler = input_handler, ._dev = _dev, .camera = camera, .dice = dice };
+        return App{
+            .map = map,
+            ._dev = _dev,
+            .dice = dice,
+            .camera = camera,
+            .ctx_ptr = ctx_ptr,
+            .main_hub = main_hub,
+            .input_handler = input_handler,
+        };
     }
 
     pub fn parseArgs(self: *App, args_it: *std.process.Args.Iterator) void {
@@ -76,11 +89,13 @@ pub const App = struct {
     fn update(self: *App) void {
         if (rl.isWindowResized()) {
             const offset = getScreenDimensions().scale(0.5);
+            self.main_hub.resize();
             self.camera.resize(offset);
         }
         self.input_handler.update();
-        var map_rect: rl.Rectangle = self.map.getMapRect(.{});
-        self.camera.update(&self.input_handler, .{ .map_rect_ptr = &map_rect });
+        self.main_hub.update();
+        var map_rec: rl.Rectangle = self.map.getMapRec(.{});
+        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec });
         self.map.update(&self.input_handler, &self.camera);
         self._dev.update(self);
     }
