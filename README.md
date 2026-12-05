@@ -81,6 +81,8 @@ I/O handles, output writer, environment map, and shutdown flag.
   tiles at least 50% covered by the screen-aligned box, even when the drag
   starts outside the grid. Releasing stores the new selection, replacing the
   previous one. Left-clicking outside the grid clears all selected tiles.
+  The Main Hub blocks tile hover and new map selections; a drag started
+  outside it is clipped at the hub boundary, including when released over it.
   Leaving the window or losing focus cancels the gesture and keeps the
   previous selection.
 - `Draw.assetImageTexture` currently derives a full-image source rectangle;

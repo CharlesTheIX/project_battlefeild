@@ -73,6 +73,7 @@ pub const App = struct {
         rl.initWindow(1280, 720, "Project Battlefield");
         rl.setTargetFPS(60);
         rl.maximizeWindow();
+        self.main_hub.resize();
         rl.setExitKey(.null);
         rl.initAudioDevice();
         self.camera.load(&self.map);
@@ -96,7 +97,7 @@ pub const App = struct {
         self.main_hub.update(&self.input_handler.mouse);
         var map_rec: rl.Rectangle = self.map.getMapRec(.{});
         self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec });
-        self.map.update(&self.input_handler, &self.camera);
+        self.map.update(&self.input_handler, &self.camera, self.main_hub.background_rec, self.main_hub.mouse_over);
         self._dev.update(self);
     }
 };

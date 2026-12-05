@@ -137,14 +137,16 @@ pub const Map = struct {
         }
     }
 
-    pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera) void {
+    pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, blocked_rec: rl.Rectangle, mouse_blocked: bool) void {
         var hovered_tile: ?rl.Vector2 = null;
-        if (rl.isCursorOnScreen()) hovered_tile = self.mousePosToMapTile(input_handler_ptr, camera_ptr.*.rl_camera);
+        if (rl.isCursorOnScreen() and !mouse_blocked) hovered_tile = self.mousePosToMapTile(input_handler_ptr, camera_ptr.*.rl_camera);
         self.hovered_tile = hovered_tile;
         self.selection.update(
             self,
             input_handler_ptr.mouse.pos,
             camera_ptr.rl_camera,
+            blocked_rec,
+            mouse_blocked,
             rl.isWindowFocused() and rl.isCursorOnScreen(),
             rl.isMouseButtonPressed(.left),
             rl.isMouseButtonDown(.left),

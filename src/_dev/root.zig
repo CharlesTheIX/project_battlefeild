@@ -18,7 +18,7 @@ const init_pos_y: u8 = 32;
 pub const Dev = struct {
     active_screen: ?u8 = null,
     frame_arena: std.heap.ArenaAllocator,
-    keyboard_input_timer: Timer = Timer.init(0.5),
+    keyboard_input_timer: Timer = .init(0.5),
 
     pub fn deinit(self: *Dev) void {
         self.frame_arena.deinit();
@@ -379,15 +379,6 @@ pub const Dev = struct {
         pos.y += 32;
         allocator.free(placement_slice);
         allocator.free(placement_sentinel);
-
-        label = "-- Main Hub Content Rectangle";
-        const content_rec = main_hub_ptr.*.content_rec;
-        const content_rec_slice = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, content_rec.x, content_rec.y, content_rec.width, content_rec.height }) catch "unknown";
-        const content_rec_sentinel = sliceToSentinel(allocator, content_rec_slice);
-        Draw.text(allocator, font, content_rec_sentinel, pos.*, .{ .font_size = font_size });
-        pos.y += 32;
-        allocator.free(content_rec_slice);
-        allocator.free(content_rec_sentinel);
 
         label = "-- Main Hub Background Rectangle";
         const background_rec = main_hub_ptr.*.background_rec;

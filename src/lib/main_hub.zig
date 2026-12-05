@@ -2,12 +2,16 @@ const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("draw.zig").Draw;
 const Mouse = @import("mouse.zig").Mouse;
+const Timer = @import("timer.zig").Timer;
 const getScreenDimensions = @import("utils.zig").getScreenDimensions;
 
 pub const MainHub = struct {
+    pad: u8 = 8,
+    expanded: bool = false,
     mouse_over: bool = false,
+    click_timer: Timer = .init(0.5),
+    expand_button: ExpandButton = .{},
     placement: MainHubPlacement = .Left,
-    content_rec: rl.Rectangle = .init(0, 0, 0, 0),
     background_rec: rl.Rectangle = .init(0, 0, 0, 0),
 
     pub fn deinit(self: *MainHub) void {
@@ -15,32 +19,39 @@ pub const MainHub = struct {
     }
 
     pub fn draw(self: *MainHub) void {
-        Draw.rectangle(self.background_rec, .{ .color = rl.Color.white.alpha(0.3), .has_border = true, .border_thickness = 4.0, .border_color = rl.Color.white.alpha(0.5) });
-        Draw.rectangle(self.content_rec, .{ .color = rl.Color.red });
+        Draw.rectangle(self.background_rec, .{ .color = rl.Color.black.alpha(0.7) });
+        const pad_f32: f32 = @as(f32, @floatFromInt(self.pad));
+        var pos = rl.Vector2.init(pad_f32, pad_f32 * 2);
+        self.expand_button.draw(self, &pos);
+        pos.y += 32 + pad_f32;
     }
 
     pub fn init() MainHub {
-        var main_hub = MainHub{};
-        main_hub.resize();
-        return main_hub;
+        return MainHub{};
     }
 
     pub fn resize(self: *MainHub) void {
-        const bg_pad: f32 = 32;
-        const cnt_pad: f32 = 16;
+        var bg_width: f32 = 48;
         const screen = getScreenDimensions();
-        const bg_width = @as(f32, @divFloor(screen.x, 8));
-        const bg_x = if (self.placement == .Right) screen.x - bg_width - bg_pad else bg_pad;
-        const bg_rec = rl.Rectangle.init(bg_x, bg_pad, bg_width, screen.y - bg_pad * 2);
-        const cnt_rec = rl.Rectangle.init(bg_rec.x + cnt_pad, bg_rec.y + cnt_pad, bg_rec.width - cnt_pad * 2, bg_rec.height - cnt_pad * 2);
-        self.content_rec = cnt_rec;
+        if (self.expanded) bg_width = @max(@as(f32, @divFloor(screen.x, 8)), 100);
+        const bg_x = if (self.placement == .Right) screen.x - bg_width else 0;
+        const bg_rec = rl.Rectangle.init(bg_x, 0, bg_width, screen.y);
         self.background_rec = bg_rec;
+    }
+
+    fn toggleExpanded(self: *MainHub) void {
+        self.expanded = !self.expanded;
+        self.resize();
     }
 
     pub fn update(self: *MainHub, mouse_ptr: *Mouse) void {
         const mouse_pos = mouse_ptr.*.pos;
+        self.click_timer.update(rl.getFrameTime());
         if (rl.checkCollisionPointRec(mouse_pos, self.background_rec)) {
             self.mouse_over = true;
+            const pad_f32: f32 = @as(f32, @floatFromInt(self.pad));
+            var pos = rl.Vector2.init(pad_f32, pad_f32 * 2);
+            self.expand_button.update(self, &pos, mouse_ptr, &self.click_timer);
         } else self.mouse_over = false;
     }
 };
@@ -54,5 +65,36 @@ pub const MainHubPlacement = enum {
             .Left => if (c == .Upper) "Left" else "left",
             .Right => if (c == .Upper) "Right" else "right",
         };
+    }
+};
+
+pub const ExpandButton = struct {
+    pub fn draw(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) void {
+        const rec = self.getRec(main_hub_ptr, offset_ptr);
+        Draw.rectangle(rec, .{ .color = rl.Color.white });
+    }
+
+    pub fn getRec(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) rl.Rectangle {
+        _ = self;
+        const expanded = main_hub_ptr.*.expanded;
+        const background_rec = main_hub_ptr.*.background_rec;
+        var rec = rl.Rectangle.init(background_rec.x + offset_ptr.*.x, background_rec.y + offset_ptr.*.y, 32, 32);
+        if (expanded) rec.width = background_rec.width - main_hub_ptr.*.pad * 2;
+        return rec;
+    }
+
+    pub fn handleClick(self: *ExpandButton, main_hub: *MainHub) void {
+        _ = self;
+        _ = main_hub;
+    }
+
+    pub fn update(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2, mouse_ptr: *Mouse, click_timer_ptr: *Timer) void {
+        const is_hovered = rl.checkCollisionPointRec(mouse_ptr.*.pos, self.getRec(main_hub_ptr, offset_ptr));
+        if (is_hovered) mouse_ptr.*.setCursor(.PointingHand);
+        if (click_timer_ptr.*.state == .Running) return;
+        if (is_hovered and mouse_ptr.*.activeClicksInclude(&.{.Left}, .{})) {
+            click_timer_ptr.*.start();
+            main_hub_ptr.toggleExpanded();
+        }
     }
 };
