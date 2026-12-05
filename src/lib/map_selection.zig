@@ -13,6 +13,39 @@ pub const MapSelection = struct {
     preview: std.ArrayList(rl.Vector2) = .empty,
     selected_tiles: std.ArrayList(rl.Vector2) = .empty,
 
+    pub fn clearData(self: *MapSelection) void {
+        self.preview.clearRetainingCapacity();
+        self.selected_tiles.clearRetainingCapacity();
+    }
+
+    fn clipEndToRectangle(start: rl.Vector2, end: rl.Vector2, blocked: rl.Rectangle) rl.Vector2 {
+        if (blocked.width <= 0 or blocked.height <= 0) return end;
+        const right = blocked.x + blocked.width;
+        const bottom = blocked.y + blocked.height;
+        if (@max(start.x, end.x) <= blocked.x or @min(start.x, end.x) >= right or @max(start.y, end.y) <= blocked.y or @min(start.y, end.y) >= bottom) return end;
+        var result = end;
+        var x_fraction: ?f32 = null;
+        var y_fraction: ?f32 = null;
+        if (start.x <= blocked.x and end.x > blocked.x) {
+            x_fraction = (blocked.x - start.x) / (end.x - start.x);
+        } else if (start.x >= right and end.x < right) {
+            x_fraction = (right - start.x) / (end.x - start.x);
+        }
+        if (start.y <= blocked.y and end.y > blocked.y) {
+            y_fraction = (blocked.y - start.y) / (end.y - start.y);
+        } else if (start.y >= bottom and end.y < bottom) {
+            y_fraction = (bottom - start.y) / (end.y - start.y);
+        }
+        if (x_fraction) |x| {
+            if (y_fraction == null or x >= y_fraction.?) {
+                result.x = if (start.x <= blocked.x) blocked.x else right;
+                return result;
+            }
+        }
+        if (y_fraction != null) result.y = if (start.y <= blocked.y) blocked.y else bottom;
+        return result;
+    }
+
     pub fn deinit(self: *MapSelection, allocator: std.mem.Allocator) void {
         self.preview.deinit(allocator);
         self.selected_tiles.deinit(allocator);
@@ -68,7 +101,6 @@ pub const MapSelection = struct {
             const next = polygon[(i + 1) % count];
             twice_area += point.x * next.y - next.x * point.y;
         }
-        // twice_area is double the fraction of the tile covered by the selection.
         return switch (map_type) {
             .Orthographic => @abs(twice_area) > 0.0001,
             else => @abs(twice_area) >= 1.0 - 0.0001,
@@ -99,7 +131,6 @@ pub const MapSelection = struct {
             self.start = rl.getScreenToWorld2D(mouse_pos, rl_camera);
         }
         if (self.start == null) return;
-
         const start_screen = rl.getWorldToScreen2D(self.start.?, rl_camera);
         if (rl.checkCollisionPointRec(start_screen, blocked_rec)) {
             self.start = null;
@@ -125,38 +156,6 @@ pub const MapSelection = struct {
             self.dragging = false;
             self.preview.clearRetainingCapacity();
         }
-    }
-
-    fn clipEndToRectangle(start: rl.Vector2, end: rl.Vector2, blocked: rl.Rectangle) rl.Vector2 {
-        if (blocked.width <= 0 or blocked.height <= 0) return end;
-        const right = blocked.x + blocked.width;
-        const bottom = blocked.y + blocked.height;
-        if (@max(start.x, end.x) <= blocked.x or @min(start.x, end.x) >= right or
-            @max(start.y, end.y) <= blocked.y or @min(start.y, end.y) >= bottom) return end;
-
-        var result = end;
-        var x_fraction: ?f32 = null;
-        var y_fraction: ?f32 = null;
-        if (start.x <= blocked.x and end.x > blocked.x) {
-            x_fraction = (blocked.x - start.x) / (end.x - start.x);
-        } else if (start.x >= right and end.x < right) {
-            x_fraction = (right - start.x) / (end.x - start.x);
-        }
-        if (start.y <= blocked.y and end.y > blocked.y) {
-            y_fraction = (blocked.y - start.y) / (end.y - start.y);
-        } else if (start.y >= bottom and end.y < bottom) {
-            y_fraction = (bottom - start.y) / (end.y - start.y);
-        }
-
-        // When approaching a corner, use the later crossing to keep the box outside the hub.
-        if (x_fraction) |x| {
-            if (y_fraction == null or x >= y_fraction.?) {
-                result.x = if (start.x <= blocked.x) blocked.x else right;
-                return result;
-            }
-        }
-        if (y_fraction != null) result.y = if (start.y <= blocked.y) blocked.y else bottom;
-        return result;
     }
 
     fn updatePreview(self: *MapSelection, map: *const Map, rl_camera: rl.Camera2D) void {
@@ -192,10 +191,5 @@ pub const MapSelection = struct {
                 if (tileIsSelected(tile, corners, map.map_type)) self.preview.append(map.allocator, tile) catch @panic("Failed to store tile selection");
             }
         }
-    }
-
-    pub fn clearData(self: *MapSelection) void {
-        self.preview.clearRetainingCapacity();
-        self.selected_tiles.clearRetainingCapacity();
     }
 };

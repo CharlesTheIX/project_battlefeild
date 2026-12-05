@@ -3,13 +3,14 @@ const rl = @import("raylib");
 const Draw = @import("draw.zig").Draw;
 const Mouse = @import("mouse.zig").Mouse;
 const Timer = @import("timer.zig").Timer;
+const InputHandler = @import("input_handler.zig").InputHandler;
 const getScreenDimensions = @import("utils.zig").getScreenDimensions;
 
 pub const MainHub = struct {
     pad: u8 = 8,
     expanded: bool = false,
     mouse_over: bool = false,
-    click_timer: Timer = .init(0.5),
+    input_timer: Timer = .init(0.3),
     expand_button: ExpandButton = .{},
     placement: MainHubPlacement = .Left,
     background_rec: rl.Rectangle = .init(0, 0, 0, 0),
@@ -44,14 +45,19 @@ pub const MainHub = struct {
         self.resize();
     }
 
-    pub fn update(self: *MainHub, mouse_ptr: *Mouse) void {
-        const mouse_pos = mouse_ptr.*.pos;
-        self.click_timer.update(rl.getFrameTime());
+    pub fn update(self: *MainHub, input_handler_ptr: *InputHandler) void {
+        const mouse_pos = input_handler_ptr.*.mouse.pos;
+        self.input_timer.update(rl.getFrameTime());
+        if (input_handler_ptr.*.keyboard.activeKeysInclude(&.{.M}, .{})) {
+            if (self.input_timer.state == .Running) return;
+            self.toggleExpanded();
+            self.input_timer.start();
+        }
         if (rl.checkCollisionPointRec(mouse_pos, self.background_rec)) {
             self.mouse_over = true;
             const pad_f32: f32 = @as(f32, @floatFromInt(self.pad));
             var pos = rl.Vector2.init(pad_f32, pad_f32 * 2);
-            self.expand_button.update(self, &pos, mouse_ptr, &self.click_timer);
+            self.expand_button.update(self, &pos, &input_handler_ptr.*.mouse, &self.input_timer);
         } else self.mouse_over = false;
     }
 };
@@ -83,17 +89,12 @@ pub const ExpandButton = struct {
         return rec;
     }
 
-    pub fn handleClick(self: *ExpandButton, main_hub: *MainHub) void {
-        _ = self;
-        _ = main_hub;
-    }
-
-    pub fn update(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2, mouse_ptr: *Mouse, click_timer_ptr: *Timer) void {
+    pub fn update(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2, mouse_ptr: *Mouse, input_timer_ptr: *Timer) void {
         const is_hovered = rl.checkCollisionPointRec(mouse_ptr.*.pos, self.getRec(main_hub_ptr, offset_ptr));
         if (is_hovered) mouse_ptr.*.setCursor(.PointingHand);
-        if (click_timer_ptr.*.state == .Running) return;
+        if (input_timer_ptr.*.state == .Running) return;
         if (is_hovered and mouse_ptr.*.activeClicksInclude(&.{.Left}, .{})) {
-            click_timer_ptr.*.start();
+            input_timer_ptr.*.start();
             main_hub_ptr.toggleExpanded();
         }
     }

@@ -8,13 +8,15 @@ pub const Timer = struct {
         return Timer{ .end_time_sec = end_time_sec };
     }
 
-    pub fn pause(self: *Timer) void {
-        if (self.state == .Running) self.state = .Paused;
+    pub fn togglePause(self: *Timer) void {
+        if (self.state == .Running) {
+            self.state = .Paused;
+        } else if (self.state == .Paused) self.state = .Running;
     }
 
     pub fn reset(self: *Timer) void {
         self.state = .Stopped;
-        self.elapsed_time = 0.0;
+        self.elapsed_time_sec = 0.0;
     }
 
     pub fn restart(self: *Timer) void {
@@ -23,6 +25,7 @@ pub const Timer = struct {
     }
 
     pub fn start(self: *Timer) void {
+        if (self.state != .Paused) self.elapsed_time_sec = 0.0;
         self.state = .Running;
     }
 

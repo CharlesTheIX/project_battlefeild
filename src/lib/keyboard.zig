@@ -126,11 +126,9 @@ pub const KeyboardKey = enum {
     X,
     Y,
     Z,
-
     pub fn arr() []const KeyboardKey {
         return &[_]KeyboardKey{ .One, .Two, .Three, .Four, .Five, .Six, .Seven, .Eight, .Nine, .Zero, .Up, .Down, .Left, .Right, .Space, .Enter, .Escape, .LeftShift, .RightShift, .LeftControl, .RightControl, .LeftAlt, .RightAlt, .Equal, .Minus, .LeftBracket, .RightBracket, .A, .B, .C, .D, .E, .F, .G, .H, .I, .J, .K, .L, .M, .N, .O, .P, .Q, .R, .S, .T, .U, .V, .W, .X, .Y, .Z };
     }
-
     pub fn fromRl(key: rl.KeyboardKey) ?KeyboardKey {
         return switch (key) {
             // Esc / Kill switch
@@ -195,7 +193,6 @@ pub const KeyboardKey = enum {
             else => null,
         };
     }
-
     pub fn toRl(self: KeyboardKey) rl.KeyboardKey {
         return switch (self) {
             // Esc / Kill switch
@@ -259,7 +256,6 @@ pub const KeyboardKey = enum {
             .Z => rl.KeyboardKey.z,
         };
     }
-
     pub fn toSlice(self: KeyboardKey, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
         const c = opts.case;
         return switch (self) {

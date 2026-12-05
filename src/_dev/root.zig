@@ -18,7 +18,7 @@ const init_pos_y: u8 = 32;
 pub const Dev = struct {
     active_screen: ?u8 = null,
     frame_arena: std.heap.ArenaAllocator,
-    keyboard_input_timer: Timer = .init(0.5),
+    keyboard_input_timer: Timer = .init(0.3),
 
     pub fn deinit(self: *Dev) void {
         self.frame_arena.deinit();

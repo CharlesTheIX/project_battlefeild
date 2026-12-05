@@ -34,7 +34,6 @@ pub const DiceType = enum {
     D6,
     D12,
     D20,
-
     pub fn sides(self: DiceType) u8 {
         return switch (self) {
             .D4 => 4,
@@ -43,7 +42,6 @@ pub const DiceType = enum {
             .D20 => 20,
         };
     }
-
     pub fn toSlice(self: DiceType) []const u8 {
         return switch (self) {
             .D4 => "D4",

@@ -94,10 +94,11 @@ pub const App = struct {
             self.camera.resize(offset);
         }
         self.input_handler.update();
-        self.main_hub.update(&self.input_handler.mouse);
+        self.main_hub.update(&self.input_handler);
         var map_rec: rl.Rectangle = self.map.getMapRec(.{});
         self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec });
         self.map.update(&self.input_handler, &self.camera, self.main_hub.background_rec, self.main_hub.mouse_over);
+        self.input_handler.mouse.applyCursor();
         self._dev.update(self);
     }
 };

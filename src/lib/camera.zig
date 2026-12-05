@@ -133,10 +133,7 @@ pub const Camera = struct {
                 delta = rotateVector(delta, -self.rl_camera.rotation);
                 self.movement.target = self.movement.mouse_pan_target.subtract(delta.scale(1.0 / self.rl_camera.zoom));
             }
-        } else {
-            input_handler_ptr.*.mouse.setCursor(.Default);
-            self.movement.mouse_pan_active = false;
-        }
+        } else self.movement.mouse_pan_active = false;
         const diff = self.movement.target.subtract(self.rl_camera.target);
         self.rl_camera.target = self.rl_camera.target.add(diff.scale(self.movement.lerp_speed));
     }
@@ -242,7 +239,6 @@ const CameraState = enum {
     Free,
     Fixed,
     Follow,
-
     pub fn toSlice(self: CameraState, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
         const c = opts.case;
         return switch (self) {

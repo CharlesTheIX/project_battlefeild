@@ -7,6 +7,7 @@ pub const Mouse = struct {
     scroll: rl.Vector2,
     next_click_id: u64 = 0,
     cursor: MouseCursor = .Default,
+    applied_cursor: MouseCursor = .Default,
     active_clicks: std.AutoHashMap(MouseClick, u64),
 
     pub fn activeClicksInclude(self: *Mouse, clicks: []const MouseClick, opts: struct { filter: enum { And, Or } = .Or }) bool {
@@ -24,6 +25,12 @@ pub const Mouse = struct {
                 return false;
             },
         }
+    }
+
+    pub fn applyCursor(self: *Mouse) void {
+        if (self.cursor == self.applied_cursor) return;
+        self.applied_cursor = self.cursor;
+        rl.setMouseCursor(self.cursor.toRl());
     }
 
     pub fn deinit(self: *Mouse) void {
@@ -58,10 +65,10 @@ pub const Mouse = struct {
 
     pub fn setCursor(self: *Mouse, cursor: MouseCursor) void {
         self.cursor = cursor;
-        rl.setMouseCursor(cursor.toRl());
     }
 
     pub fn update(self: *Mouse) void {
+        self.cursor = .Default;
         self.pos = rl.getMousePosition();
         self.scroll = rl.getMouseWheelMoveV();
         for (MouseClick.arr()) |click| {
@@ -80,11 +87,9 @@ pub const MouseClick = enum {
     Left,
     Right,
     Middle,
-
     pub fn arr() []const MouseClick {
         return &[_]MouseClick{ .Left, .Right, .Middle };
     }
-
     pub fn toRl(self: MouseClick) rl.MouseButton {
         return switch (self) {
             .Left => rl.MouseButton.left,
@@ -92,7 +97,6 @@ pub const MouseClick = enum {
             .Middle => rl.MouseButton.middle,
         };
     }
-
     pub fn toSlice(self: MouseClick, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
         const c = opts.case;
         return switch (self) {
@@ -115,11 +119,9 @@ pub const MouseCursor = enum {
     ResizeNESW,
     NotAllowed,
     PointingHand,
-
     pub fn arr() []const MouseCursor {
         return &[_]MouseCursor{ .Arrow, .Ibeam, .Default, .ResizeEW, .ResizeNS, .Crosshair, .ResizeALL, .ResizeNWSE, .ResizeNESW, .NotAllowed, .PointingHand };
     }
-
     pub fn fromRl(rlCursor: rl.MouseCursor) ?MouseCursor {
         return switch (rlCursor) {
             .arrow => .Arrow,
@@ -136,7 +138,6 @@ pub const MouseCursor = enum {
             else => null,
         };
     }
-
     pub fn toRl(self: MouseCursor) rl.MouseCursor {
         return switch (self) {
             .Arrow => .arrow,
@@ -152,7 +153,6 @@ pub const MouseCursor = enum {
             .PointingHand => .pointing_hand,
         };
     }
-
     pub fn toSlice(self: MouseCursor, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
         const c = opts.case;
         return switch (self) {
