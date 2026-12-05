@@ -360,12 +360,43 @@ pub const Dev = struct {
     }
 
     fn drawMainHubScreen(allocator: std.mem.Allocator, pos: *rl.Vector2, main_hub_ptr: *MainHub, font: ?rl.Font) void {
-        _ = main_hub_ptr;
         Draw.text(allocator, font, "Main Hub", pos.*, .{});
         pos.y += 48;
         const font_size: u8 = 24;
-        _ = font_size;
-        // Add more drawing logic for the main hub screen here
+        var label: []const u8 = "-- Main Hub Mouse Over";
+        const mouse_over = std.fmt.allocPrint(allocator, "{s}: {s}", .{ label, if (main_hub_ptr.*.mouse_over) "true" else "false" }) catch "unknown";
+        const mouse_over_sentinel = sliceToSentinel(allocator, mouse_over);
+        Draw.text(allocator, font, mouse_over_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(mouse_over);
+        allocator.free(mouse_over_sentinel);
+
+        label = "-- Main Hub Placement";
+        var placement = main_hub_ptr.*.placement;
+        const placement_slice = std.fmt.allocPrint(allocator, "{s}: {s}", .{ label, placement.toSlice(.{}) }) catch "unknown";
+        const placement_sentinel = sliceToSentinel(allocator, placement_slice);
+        Draw.text(allocator, font, placement_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(placement_slice);
+        allocator.free(placement_sentinel);
+
+        label = "-- Main Hub Content Rectangle";
+        const content_rec = main_hub_ptr.*.content_rec;
+        const content_rec_slice = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, content_rec.x, content_rec.y, content_rec.width, content_rec.height }) catch "unknown";
+        const content_rec_sentinel = sliceToSentinel(allocator, content_rec_slice);
+        Draw.text(allocator, font, content_rec_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(content_rec_slice);
+        allocator.free(content_rec_sentinel);
+
+        label = "-- Main Hub Background Rectangle";
+        const background_rec = main_hub_ptr.*.background_rec;
+        const background_rec_slice = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, background_rec.x, background_rec.y, background_rec.width, background_rec.height }) catch "unknown";
+        const background_rec_sentinel = sliceToSentinel(allocator, background_rec_slice);
+        Draw.text(allocator, font, background_rec_sentinel, pos.*, .{ .font_size = font_size });
+        pos.y += 32;
+        allocator.free(background_rec_slice);
+        allocator.free(background_rec_sentinel);
     }
 
     fn drawMapScreen(allocator: std.mem.Allocator, pos: *rl.Vector2, map_ptr: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, font: ?rl.Font) void {
