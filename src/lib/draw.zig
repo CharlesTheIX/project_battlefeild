@@ -35,7 +35,7 @@ pub const Draw = struct {
         allocator: std.mem.Allocator,
         font: ?rl.Font,
         content: []const u8,
-        pos: rl.Vector2,
+        pos_ptr: *rl.Vector2,
         opts: struct { font_size: u8 = 32, color: rl.Color = .white, origin: rl.Vector2 = .zero(), rotation: f32 = 0.0, spacing: f32 = 1.0 },
     ) void {
         const tint = opts.color;
@@ -46,10 +46,10 @@ pub const Draw = struct {
             const spacing = opts.spacing;
             const rotation = opts.rotation;
             const font_size = @as(f32, @floatFromInt(opts.font_size));
-            rl.drawTextPro(f, content_sentinel, pos, origin, rotation, font_size, spacing, tint);
+            rl.drawTextPro(f, content_sentinel, pos_ptr.*, origin, rotation, font_size, spacing, tint);
         } else {
-            const pos_x = @as(i32, @intFromFloat(pos.x));
-            const pos_y = @as(i32, @intFromFloat(pos.y));
+            const pos_x = @as(i32, @intFromFloat(pos_ptr.*.x));
+            const pos_y = @as(i32, @intFromFloat(pos_ptr.*.y));
             const font_size = @as(i32, @intCast(opts.font_size));
             rl.drawText(content_sentinel, pos_x, pos_y, font_size, tint);
         }

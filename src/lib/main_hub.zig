@@ -13,6 +13,7 @@ pub const MainHub = struct {
     input_timer: Timer = .init(0.3),
     expand_button: ExpandButton = .{},
     placement: MainHubPlacement = .Left,
+    main_hub_content: MainHubContent = .{},
     background_rec: rl.Rectangle = .init(0, 0, 0, 0),
 
     pub fn deinit(self: *MainHub) void {
@@ -97,5 +98,23 @@ pub const ExpandButton = struct {
             input_timer_ptr.*.start();
             main_hub_ptr.toggleExpanded();
         }
+    }
+};
+
+pub const MainHubContent = struct {
+    pub fn draw(self: *MainHubContent) void {
+        _ = self;
+    }
+
+    pub fn deinit(self: MainHubContent) void {
+        _ = self;
+    }
+
+    pub fn init() MainHubContent {
+        return MainHubContent{};
+    }
+
+    pub fn update(self: *MainHubContent) void {
+        _ = self;
     }
 };
