@@ -13,7 +13,7 @@ pub const Camera = struct {
     rl_camera: rl.Camera2D,
     rotation: CameraRotation,
     movement: CameraMovement,
-    snap_to_map: bool = false,
+    snap_to_map: bool = true,
     state: CameraState = .Free,
 
     pub fn deinit(self: *Camera) void {
@@ -87,19 +87,19 @@ pub const Camera = struct {
         self.movement = movement;
     }
 
-    pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map_rec_ptr: ?*rl.Rectangle = null }) void {
+    pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map_rec_ptr: ?*rl.Rectangle = null, mouse_blocked: bool = false }) void {
         switch (self.state) {
             .Fixed => return,
             .Free => {
-                self.updateZoom(input_handler_ptr);
-                self.updateMovement(input_handler_ptr);
+                self.updateZoom(input_handler_ptr, opts.mouse_blocked);
+                self.updateMovement(input_handler_ptr, opts.mouse_blocked);
                 if (self.snap_to_map) {
                     if (opts.map_rec_ptr) |rec_ptr| self.snapToMap(rec_ptr);
-                } else self.updateRotation(input_handler_ptr);
+                } else self.updateRotation(input_handler_ptr, opts.mouse_blocked);
                 return;
             },
             .Follow => {
-                self.updateZoom(input_handler_ptr);
+                self.updateZoom(input_handler_ptr, opts.mouse_blocked);
                 if (opts.target) |t| {
                     self.movement.target = t;
                 } else self.movement.target = self.rl_camera.target;
@@ -112,15 +112,15 @@ pub const Camera = struct {
         }
     }
 
-    fn updateMovement(self: *Camera, input_handler_ptr: *InputHandler) void {
-        if (self.movement.update_from_click) self.updateMovementFromClick(input_handler_ptr);
-        if (self.movement.update_from_mouse) self.updateMovementFromScroll(input_handler_ptr);
+    fn updateMovement(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {
+        if (self.movement.update_from_click) self.updateMovementFromClick(input_handler_ptr, mouse_blocked);
+        if (self.movement.update_from_mouse and !mouse_blocked) self.updateMovementFromScroll(input_handler_ptr);
         if (!self.movement.mouse_pan_active and self.movement.update_from_keyboard) self.updateMovementFromInput(input_handler_ptr);
     }
 
-    fn updateMovementFromClick(self: *Camera, input_handler_ptr: *InputHandler) void {
+    fn updateMovementFromClick(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {
         var mouse = input_handler_ptr.*.mouse;
-        const middle_click_active = mouse.activeClicksInclude(&[_]MouseClick{.Middle}, .{});
+        const middle_click_active = !mouse_blocked and mouse.activeClicksInclude(&[_]MouseClick{.Middle}, .{});
         if (middle_click_active) {
             input_handler_ptr.*.mouse.setCursor(.ResizeALL);
             const mouse_pos = mouse.pos;
@@ -163,8 +163,8 @@ pub const Camera = struct {
         self.movement.target = self.movement.target.add(movement);
     }
 
-    fn updateRotation(self: *Camera, input_handler_ptr: *InputHandler) void {
-        if (self.rotation.update_from_mouse) self.updateRotationFromScroll(input_handler_ptr);
+    fn updateRotation(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {
+        if (self.rotation.update_from_mouse and !mouse_blocked) self.updateRotationFromScroll(input_handler_ptr);
         if (self.rotation.update_from_keyboard) self.updateRotationFromKeyboard(input_handler_ptr);
     }
 
@@ -186,8 +186,8 @@ pub const Camera = struct {
         if (has_rotation_modifier) self.rotation.target += invertScroll(&input_handler_ptr.*.mouse.scroll).y * self.rotation.speed;
     }
 
-    pub fn updateZoom(self: *Camera, input_handler_ptr: *InputHandler) void {
-        if (self.zoom.update_from_mouse) self.updateZoomFromScroll(input_handler_ptr);
+    pub fn updateZoom(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {
+        if (self.zoom.update_from_mouse and !mouse_blocked) self.updateZoomFromScroll(input_handler_ptr);
         if (self.zoom.update_from_keyboard) self.updateZoomFromInput(input_handler_ptr);
     }
 

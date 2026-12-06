@@ -5,6 +5,7 @@ const _Dev = @import("_dev/root.zig").Dev;
 const Camera = @import("lib/camera.zig").Camera;
 const Map = @import("lib/map_comps/map.zig").Map;
 const MainHub = @import("lib/main_hub.zig").MainHub;
+const MiniMap = @import("lib/map_comps/mini_map.zig").MiniMap;
 const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
@@ -17,6 +18,7 @@ pub const App = struct {
     camera: Camera,
     ctx_ptr: *AppCtx,
     main_hub: MainHub,
+    mini_map: MiniMap,
     font: ?rl.Font = null,
     input_handler: InputHandler,
 
@@ -26,6 +28,7 @@ pub const App = struct {
         self.dice.deinit();
         self.camera.deinit();
         self.main_hub.deinit();
+        self.mini_map.deinit();
         self.input_handler.deinit();
         if (self.font) |font| rl.unloadFont(font);
         rl.closeAudioDevice();
@@ -40,6 +43,7 @@ pub const App = struct {
         rl.endMode2D();
         self.map.selection.draw(self.camera.rl_camera);
         self.main_hub.draw();
+        self.mini_map.draw(&self.map, &self.camera);
         self._dev.draw(self);
         rl.endDrawing();
     }
@@ -58,6 +62,7 @@ pub const App = struct {
             .camera = camera,
             .ctx_ptr = ctx_ptr,
             .main_hub = main_hub,
+            .mini_map = MiniMap.init(),
             .input_handler = input_handler,
         };
     }
@@ -77,6 +82,7 @@ pub const App = struct {
         rl.setExitKey(.null);
         rl.initAudioDevice();
         self.camera.load(&self.map);
+        self.mini_map.resize(getScreenDimensions(), &self.map);
         self.font = getCustomFont(self.ctx_ptr.allocator, .{});
     }
 
@@ -95,9 +101,11 @@ pub const App = struct {
         }
         self.input_handler.update();
         self.main_hub.update(&self.input_handler);
+        self.mini_map.update(&self.map, &self.camera, &self.input_handler);
         var map_rec: rl.Rectangle = self.map.getMapRec(.{});
-        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec });
-        self.map.update(&self.input_handler, &self.camera, self.main_hub.background_rec, self.main_hub.mouse_over);
+        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .mouse_blocked = self.mini_map.mouse_over });
+        const blocked_recs = [_]rl.Rectangle{ self.main_hub.background_rec, self.mini_map.background_rec };
+        self.map.update(&self.input_handler, &self.camera, &blocked_recs, self.main_hub.mouse_over or self.mini_map.mouse_over);
         self.input_handler.mouse.applyCursor();
         self._dev.update(self);
     }

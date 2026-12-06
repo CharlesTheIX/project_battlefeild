@@ -38,6 +38,15 @@ I/O handles, output writer, environment map, and shutdown flag.
   size. Before the camera transform, the grid's top touches `y=0` and its left
   touches `x=0`. The tile under the mouse is highlighted, accounting for camera
   movement, zoom, and rotation.
+- **`MiniMap`** (`src/lib/map_comps/mini_map.zig`) displays the entire map in
+  an aspect-preserving 240x180 panel at the bottom right by default. Its `size`,
+  `pad`, and `placement` fields configure the panel (Left also anchors at the
+  bottom). The orange camera quadrilateral tracks movement, zoom, and rotation.
+  Left-click the map preview to recenter the camera; padding is not clickable.
+  It uses the current `Map` renderer and recalculates its layout every update,
+  so resizing and `Map.load` changes need no separate minimap reload or resources.
+  `Map.load` applies the loaded dimensions, initial focus, and map type; call
+  `Camera.load` too when the camera should reset to the loaded initial focus.
 - **`InputHandler`** (`src/lib/input_handler.zig`) updates `Mouse` and
   `Keyboard` state. Both use a hash map keyed by a finite enum and store an
   incrementing press ID, which supports querying the most recently pressed
@@ -81,8 +90,10 @@ I/O handles, output writer, environment map, and shutdown flag.
   tiles at least 50% covered by the screen-aligned box, even when the drag
   starts outside the grid. Releasing stores the new selection, replacing the
   previous one. Left-clicking outside the grid clears all selected tiles.
-  The Main Hub blocks tile hover and new map selections; a drag started
-  outside it is clipped at the hub boundary, including when released over it.
+  The Main Hub and minimap block tile hover and new map selections; a drag
+  started outside them is clipped at their boundaries, including on release.
+  Mouse camera controls are disabled over the minimap; keyboard controls remain
+  available. Minimap clicks recenter in all camera states, subject to map snapping.
   Leaving the window or losing focus cancels the gesture and keeps the
   previous selection.
 - `Draw.assetImageTexture` currently derives a full-image source rectangle;

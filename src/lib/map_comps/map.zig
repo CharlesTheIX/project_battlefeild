@@ -109,6 +109,7 @@ pub const Map = struct {
             self.tile_count_x = d.tile_count_x;
             self.tile_count_y = d.tile_count_y;
             self.init_tile_focus = d.init_tile_focus;
+            self.map_type = d.map_type;
         }
     }
 
@@ -137,7 +138,7 @@ pub const Map = struct {
         }
     }
 
-    pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, blocked_rec: rl.Rectangle, mouse_blocked: bool) void {
+    pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, blocked_recs: []const rl.Rectangle, mouse_blocked: bool) void {
         var hovered_tile: ?rl.Vector2 = null;
         if (rl.isCursorOnScreen() and !mouse_blocked) hovered_tile = self.mousePosToMapTile(input_handler_ptr, camera_ptr.*.rl_camera);
         self.hovered_tile = hovered_tile;
@@ -145,7 +146,7 @@ pub const Map = struct {
             self,
             input_handler_ptr.mouse.pos,
             camera_ptr.rl_camera,
-            blocked_rec,
+            blocked_recs,
             mouse_blocked,
             rl.isWindowFocused() and rl.isCursorOnScreen(),
             rl.isMouseButtonPressed(.left),

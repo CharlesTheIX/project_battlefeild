@@ -117,7 +117,7 @@ pub const MapSelection = struct {
         };
     }
 
-    pub fn update(self: *MapSelection, map: *const Map, mouse_pos: rl.Vector2, rl_camera: rl.Camera2D, blocked_rec: rl.Rectangle, mouse_blocked: bool, active: bool, pressed: bool, down: bool) void {
+    pub fn update(self: *MapSelection, map: *const Map, mouse_pos: rl.Vector2, rl_camera: rl.Camera2D, blocked_recs: []const rl.Rectangle, mouse_blocked: bool, active: bool, pressed: bool, down: bool) void {
         if (!active) {
             self.start = null;
             self.dragging = false;
@@ -132,13 +132,16 @@ pub const MapSelection = struct {
         }
         if (self.start == null) return;
         const start_screen = rl.getWorldToScreen2D(self.start.?, rl_camera);
-        if (rl.checkCollisionPointRec(start_screen, blocked_rec)) {
-            self.start = null;
-            self.dragging = false;
-            self.preview.clearRetainingCapacity();
-            return;
+        for (blocked_recs) |blocked_rec| {
+            if (rl.checkCollisionPointRec(start_screen, blocked_rec)) {
+                self.start = null;
+                self.dragging = false;
+                self.preview.clearRetainingCapacity();
+                return;
+            }
         }
-        self.end = clipEndToRectangle(start_screen, mouse_pos, blocked_rec);
+        self.end = mouse_pos;
+        for (blocked_recs) |blocked_rec| self.end = clipEndToRectangle(start_screen, self.end, blocked_rec);
         const delta = self.end.subtract(self.start_screen);
         if (delta.x * delta.x + delta.y * delta.y >= 16) self.dragging = true;
         if (self.dragging) self.updatePreview(map, rl_camera);
