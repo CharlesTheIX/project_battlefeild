@@ -1,9 +1,9 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("draw.zig").Draw;
-const Mouse = @import("mouse.zig").Mouse;
 const Timer = @import("timer.zig").Timer;
-const InputHandler = @import("input_handler.zig").InputHandler;
+const Mouse = @import("input_comps/mouse.zig").Mouse;
+const InputHandler = @import("input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("utils.zig").getScreenDimensions;
 
 pub const MainHub = struct {

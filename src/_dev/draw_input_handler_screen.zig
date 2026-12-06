@@ -1,9 +1,9 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../lib/draw.zig").Draw;
-const MouseClick = @import("../lib/mouse.zig").MouseClick;
-const KeyboardKey = @import("../lib/keyboard.zig").KeyboardKey;
-const InputHandler = @import("../lib/input_handler.zig").InputHandler;
+const MouseClick = @import("../lib/input_comps/mouse.zig").MouseClick;
+const KeyboardKey = @import("../lib/input_comps/keyboard.zig").KeyboardKey;
+const InputHandler = @import("../lib/input_comps/input_handler.zig").InputHandler;
 const getTextWidth = @import("../lib/utils.zig").getTextWidth;
 const sliceToSentinel = @import("../lib/utils.zig").sliceToSentinel;
 

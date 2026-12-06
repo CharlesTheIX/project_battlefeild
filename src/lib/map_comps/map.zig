@@ -1,12 +1,12 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Draw = @import("draw.zig").Draw;
-const Camera = @import("camera.zig").Camera;
-const MapType = @import("utils.zig").MapType;
-const AssetData = @import("assets.zig").AssetData;
-const InputHandler = @import("input_handler.zig").InputHandler;
+const Draw = @import("../draw.zig").Draw;
+const Camera = @import("../camera.zig").Camera;
+const MapType = @import("../utils.zig").MapType;
+const AssetData = @import("../assets.zig").AssetData;
 const MapSelection = @import("map_selection.zig").MapSelection;
-const getTileDimensions = @import("utils.zig").getTileDimensions;
+const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
+const getTileDimensions = @import("../utils.zig").getTileDimensions;
 
 pub const Map = struct {
     tile_count_x: u32 = 0,

@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Camera = @import("camera.zig");
+const Camera = @import("../camera.zig");
 
 pub const Mouse = struct {
     pos: rl.Vector2,

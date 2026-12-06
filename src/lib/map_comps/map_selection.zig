@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("map.zig").Map;
-const Draw = @import("draw.zig").Draw;
-const MapType = @import("utils.zig").MapType;
+const Draw = @import("../draw.zig").Draw;
+const MapType = @import("../utils.zig").MapType;
 
 pub const MapSelection = struct {
     dragging: bool = false,

@@ -1,10 +1,10 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Map = @import("map.zig").Map;
-const MouseClick = @import("mouse.zig").MouseClick;
-const KeyboardKey = @import("keyboard.zig").KeyboardKey;
-const InputHandler = @import("input_handler.zig").InputHandler;
+const Map = @import("map_comps/map.zig").Map;
+const MouseClick = @import("input_comps/mouse.zig").MouseClick;
+const KeyboardKey = @import("input_comps/keyboard.zig").KeyboardKey;
 const invertScroll = @import("utils.zig").invertScroll;
+const InputHandler = @import("input_comps/input_handler.zig").InputHandler;
 const rotateVector = @import("utils.zig").rotateVector;
 const getScreenDimensions = @import("utils.zig").getScreenDimensions;
 

@@ -1,9 +1,9 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Map = @import("../lib/map.zig").Map;
 const Draw = @import("../lib/draw.zig").Draw;
 const Camera = @import("../lib/camera.zig").Camera;
-const InputHandler = @import("../lib/input_handler.zig").InputHandler;
+const Map = @import("../lib/map_comps/map.zig").Map;
+const InputHandler = @import("../lib/input_comps/input_handler.zig").InputHandler;
 const sliceToSentinel = @import("../lib/utils.zig").sliceToSentinel;
 
 pub fn drawMapScreen(allocator: std.mem.Allocator, pos_ptr: *rl.Vector2, map_ptr: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, font: ?rl.Font) void {
