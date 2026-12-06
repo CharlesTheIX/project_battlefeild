@@ -54,27 +54,25 @@ pub const Camera = struct {
         self.zoom.target = std.math.clamp(target, self.zoom.min, self.zoom.max);
     }
 
-    pub fn snapToMap(self: *Camera, map_rec_ptr: *rl.Rectangle) void {
+    pub fn snapToMap(self: *Camera, map_rec_ptr: *rl.Rectangle, viewport: rl.Rectangle) void {
         if (!self.snap_to_map) return;
         var rl_camera = self.rl_camera;
         const zoom = @max(rl_camera.zoom, 0.0001);
-        const screen_w = @as(f32, @floatFromInt(rl.getScreenWidth()));
-        const screen_h = @as(f32, @floatFromInt(rl.getScreenHeight()));
-        const top_extent = rl_camera.offset.y / zoom;
-        const left_extent = rl_camera.offset.x / zoom;
-        const right_extent = (screen_w - rl_camera.offset.x) / zoom;
-        const bottom_extent = (screen_h - rl_camera.offset.y) / zoom;
+        const top_extent = (rl_camera.offset.y - viewport.y) / zoom;
+        const left_extent = (rl_camera.offset.x - viewport.x) / zoom;
+        const right_extent = (viewport.x + viewport.width - rl_camera.offset.x) / zoom;
+        const bottom_extent = (viewport.y + viewport.height - rl_camera.offset.y) / zoom;
         var min_y = map_rec_ptr.*.y + top_extent;
         var min_x = map_rec_ptr.*.x + left_extent;
         var max_x = map_rec_ptr.*.x + map_rec_ptr.*.width - right_extent;
         var max_y = map_rec_ptr.*.y + map_rec_ptr.*.height - bottom_extent;
         if (min_x > max_x) {
-            const centre_x = map_rec_ptr.*.x + (map_rec_ptr.*.width * 0.5);
+            const centre_x = map_rec_ptr.*.x + (map_rec_ptr.*.width * 0.5) + (left_extent - right_extent) * 0.5;
             min_x = centre_x;
             max_x = centre_x;
         }
         if (min_y > max_y) {
-            const centre_y = map_rec_ptr.*.y + (map_rec_ptr.*.height * 0.5);
+            const centre_y = map_rec_ptr.*.y + (map_rec_ptr.*.height * 0.5) + (top_extent - bottom_extent) * 0.5;
             min_y = centre_y;
             max_y = centre_y;
         }
@@ -87,14 +85,16 @@ pub const Camera = struct {
         self.movement = movement;
     }
 
-    pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map_rec_ptr: ?*rl.Rectangle = null, mouse_blocked: bool = false }) void {
+    pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map_rec_ptr: ?*rl.Rectangle = null, viewport: ?rl.Rectangle = null, mouse_blocked: bool = false }) void {
+        const screen = getScreenDimensions();
+        const viewport = opts.viewport orelse rl.Rectangle.init(0, 0, screen.x, screen.y);
         switch (self.state) {
             .Fixed => return,
             .Free => {
                 self.updateZoom(input_handler_ptr, opts.mouse_blocked);
                 self.updateMovement(input_handler_ptr, opts.mouse_blocked);
                 if (self.snap_to_map) {
-                    if (opts.map_rec_ptr) |rec_ptr| self.snapToMap(rec_ptr);
+                    if (opts.map_rec_ptr) |rec_ptr| self.snapToMap(rec_ptr, viewport);
                 } else self.updateRotation(input_handler_ptr, opts.mouse_blocked);
                 return;
             },
@@ -106,7 +106,7 @@ pub const Camera = struct {
                 const diff = self.movement.target.subtract(self.rl_camera.target);
                 const diff_scaled = diff.scale(self.movement.lerp_speed);
                 self.rl_camera.target = self.rl_camera.target.add(diff_scaled);
-                if (opts.map_rec_ptr) |rec_ptr| self.snapToMap(rec_ptr);
+                if (opts.map_rec_ptr) |rec_ptr| self.snapToMap(rec_ptr, viewport);
                 return;
             },
         }

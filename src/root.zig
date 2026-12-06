@@ -103,7 +103,10 @@ pub const App = struct {
         self.main_hub.update(&self.input_handler);
         self.mini_map.update(&self.map, &self.camera, &self.input_handler);
         var map_rec: rl.Rectangle = self.map.getMapRec(.{});
-        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .mouse_blocked = self.mini_map.mouse_over });
+        const screen = getScreenDimensions();
+        const hub_width = @min(self.main_hub.background_rec.width, screen.x);
+        const viewport = rl.Rectangle.init(if (self.main_hub.placement == .Left) hub_width else 0, 0, screen.x - hub_width, screen.y);
+        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .viewport = viewport, .mouse_blocked = self.mini_map.mouse_over });
         const blocked_recs = [_]rl.Rectangle{ self.main_hub.background_rec, self.mini_map.background_rec };
         self.map.update(&self.input_handler, &self.camera, &blocked_recs, self.main_hub.mouse_over or self.mini_map.mouse_over);
         self.input_handler.mouse.applyCursor();
