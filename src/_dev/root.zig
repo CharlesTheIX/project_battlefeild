@@ -6,6 +6,7 @@ const drawInitScreen = @import("../_dev/draw_init_screen.zig").drawInitScreen;
 const drawMapScreen = @import("../_dev/draw_map_screen.zig").drawMapScreen;
 const drawCameraScreen = @import("../_dev/draw_camera_screen.zig").drawCameraScreen;
 const drawMainHubScreen = @import("../_dev/draw_main_hub_screen.zig").drawMainHubScreen;
+const drawMiniMapScreen = @import("../_dev/draw_mini_map_screen.zig").drawMiniMapScreen;
 const drawInputHandlerScreen = @import("../_dev/draw_input_handler_screen.zig").drawInputHandlerScreen;
 
 const init_pos_x: u8 = 32;
@@ -30,6 +31,7 @@ pub const Dev = struct {
             const map_ptr = &app_ptr.*.map;
             const camera_ptr = &app_ptr.*.camera;
             const main_hub_ptr = &app_ptr.*.main_hub;
+            const mini_map_ptr = &app_ptr.*.mini_map;
             const allocator = self.frame_arena.allocator();
             const input_handler_ptr = &app_ptr.*.input_handler;
             switch (screen) {
@@ -38,6 +40,7 @@ pub const Dev = struct {
                 2 => drawCameraScreen(allocator, &pos, camera_ptr, font),
                 3 => drawMapScreen(allocator, &pos, map_ptr, input_handler_ptr, camera_ptr, font),
                 4 => drawMainHubScreen(allocator, &pos, main_hub_ptr, font),
+                5 => drawMiniMapScreen(allocator, &pos, mini_map_ptr, font),
                 else => {},
             }
             const reset_frame_arena = self.frame_arena.reset(.retain_capacity);
