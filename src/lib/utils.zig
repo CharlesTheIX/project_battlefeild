@@ -1,5 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
+const MapType = @import("map_comps/map.zig").MapType;
 
 const tile_size = 32;
 
@@ -38,25 +39,6 @@ pub fn getTileDimensions(map_type: MapType) rl.Vector2 {
 pub fn invertScroll(scroll_ptr: *rl.Vector2) rl.Vector2 {
     return rl.Vector2{ .x = scroll_ptr.*.x * -1, .y = scroll_ptr.*.y * -1 };
 }
-
-pub const MapType = enum {
-    Invalid,
-    Isometric,
-    Orthographic,
-    pub fn fromSlice(slice: []const u8) MapType {
-        if (std.mem.eql(u8, slice, "isometric")) return .Isometric;
-        if (std.mem.eql(u8, slice, "orthographic")) return .Orthographic;
-        return .Invalid;
-    }
-    pub fn toSlice(self: MapType, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
-        const c = opts.case;
-        return switch (self) {
-            .Isometric => if (c == .Upper) "Isometric" else "isometric",
-            .Orthographic => if (c == .Upper) "Orthographic" else "orthographic",
-            .Invalid => if (c == .Upper) "Invalid" else "invalid",
-        };
-    }
-};
 
 pub fn rotateVector(v: rl.Vector2, angle_degrees: f32) rl.Vector2 {
     const angle_radians = angle_degrees * std.math.pi / 180.0;

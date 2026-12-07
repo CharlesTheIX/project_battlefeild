@@ -25,14 +25,14 @@ pub fn drawMainHubScreen(allocator: std.mem.Allocator, pos_ptr: *rl.Vector2, mai
     allocator.free(placement_slice);
     allocator.free(placement_sentinel);
 
-    label = "-- Main Hub Background Rectangle";
-    const background_rec = main_hub_ptr.*.background_rec;
-    const background_rec_slice = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, background_rec.x, background_rec.y, background_rec.width, background_rec.height }) catch "unknown";
-    const background_rec_sentinel = sliceToSentinel(allocator, background_rec_slice);
-    Draw.text(allocator, font, background_rec_sentinel, pos_ptr, .{ .font_size = font_size });
+    label = "-- Main Hub Sidebar Rectangle";
+    const sidebar_rec = main_hub_ptr.*.sidebar_rec;
+    const sidebar_rec_slice = std.fmt.allocPrint(allocator, "{s}: ({d}, {d}, {d}, {d})", .{ label, sidebar_rec.x, sidebar_rec.y, sidebar_rec.width, sidebar_rec.height }) catch "unknown";
+    const sidebar_rec_sentinel = sliceToSentinel(allocator, sidebar_rec_slice);
+    Draw.text(allocator, font, sidebar_rec_sentinel, pos_ptr, .{ .font_size = font_size });
     pos_ptr.*.y += 32;
-    allocator.free(background_rec_slice);
-    allocator.free(background_rec_sentinel);
+    allocator.free(sidebar_rec_slice);
+    allocator.free(sidebar_rec_sentinel);
 
     label = "-- Main Hub Expanded";
     const expanded = std.fmt.allocPrint(allocator, "{s}: {s}", .{ label, if (main_hub_ptr.*.expanded) "true" else "false" }) catch "unknown";

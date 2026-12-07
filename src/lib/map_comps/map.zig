@@ -2,7 +2,6 @@ const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../draw.zig").Draw;
 const Camera = @import("../camera.zig").Camera;
-const MapType = @import("../utils.zig").MapType;
 const AssetData = @import("../assets.zig").AssetData;
 const MapSelection = @import("map_selection.zig").MapSelection;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
@@ -164,5 +163,24 @@ pub const Map = struct {
                 return .init((x + y) * 0.5, (y - x) * 0.5);
             },
         }
+    }
+};
+
+pub const MapType = enum {
+    Invalid,
+    Isometric,
+    Orthographic,
+    pub fn fromSlice(slice: []const u8) MapType {
+        if (std.mem.eql(u8, slice, "isometric")) return .Isometric;
+        if (std.mem.eql(u8, slice, "orthographic")) return .Orthographic;
+        return .Invalid;
+    }
+    pub fn toSlice(self: MapType, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
+        return switch (self) {
+            .Isometric => if (c == .Upper) "Isometric" else "isometric",
+            .Orthographic => if (c == .Upper) "Orthographic" else "orthographic",
+            .Invalid => if (c == .Upper) "Invalid" else "invalid",
+        };
     }
 };

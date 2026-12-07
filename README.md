@@ -47,6 +47,9 @@ I/O handles, output writer, environment map, and shutdown flag.
   so resizing and `Map.load` changes need no separate minimap reload or resources.
   `Map.load` applies the loaded dimensions, initial focus, and map type; call
   `Camera.load` too when the camera should reset to the loaded initial focus.
+- **`MainHub`** (`src/lib/main_hub.zig`) has a sidebar button and an `M`
+  shortcut that toggle a content panel next to the sidebar. The panel contains
+  a placeholder title and a close button, and remains open when resized.
 - **`InputHandler`** (`src/lib/input_handler.zig`) updates `Mouse` and
   `Keyboard` state. Both use a hash map keyed by a finite enum and store an
   incrementing press ID, which supports querying the most recently pressed
@@ -94,8 +97,8 @@ I/O handles, output writer, environment map, and shutdown flag.
   previous one. Left-clicking outside the grid clears all selected tiles.
   The Main Hub and minimap block tile hover and new map selections; a drag
   started outside them is clipped at their boundaries, including on release.
-  Mouse camera controls are disabled over the minimap; keyboard controls remain
-  available. Minimap clicks recenter in all camera states, subject to map snapping.
+  Mouse camera controls are disabled over the content panel and minimap; keyboard
+  controls remain available. Minimap clicks recenter in all camera states, subject to map snapping.
   Leaving the window or losing focus cancels the gesture and keeps the
   previous selection.
 - `Draw.assetImageTexture` currently derives a full-image source rectangle;

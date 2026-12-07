@@ -42,19 +42,19 @@ pub const App = struct {
         self.map.draw();
         rl.endMode2D();
         self.map.selection.draw(self.camera.rl_camera);
-        self.main_hub.draw();
+        self.main_hub.draw(self.font);
         self.mini_map.draw(&self.map, &self.camera);
         self._dev.draw(self);
         rl.endDrawing();
     }
 
     pub fn init(ctx_ptr: *AppCtx) App {
-        const main_hub = MainHub.init();
         const camera = Camera.init(.zero());
-        const _dev = _Dev.init(ctx_ptr.allocator);
-        const dice = Dice.init(ctx_ptr.allocator);
-        const input_handler = InputHandler.init(ctx_ptr.allocator);
-        const map = Map.init(ctx_ptr.allocator, .Map1);
+        const _dev = _Dev.init(ctx_ptr.*.allocator);
+        const dice = Dice.init(ctx_ptr.*.allocator);
+        const main_hub = MainHub.init(ctx_ptr.*.allocator);
+        const input_handler = InputHandler.init(ctx_ptr.*.allocator);
+        const map = Map.init(ctx_ptr.*.allocator, .Map1);
         return App{
             .map = map,
             ._dev = _dev,
@@ -104,10 +104,11 @@ pub const App = struct {
         self.mini_map.update(&self.map, &self.camera, &self.input_handler);
         var map_rec: rl.Rectangle = self.map.getMapRec(.{});
         const screen = getScreenDimensions();
-        const hub_width = @min(self.main_hub.background_rec.width, screen.x);
+        const hub_width = @min(self.main_hub.sidebar_rec.width + self.main_hub.main_hub_content.background_rec.width, screen.x);
         const viewport = rl.Rectangle.init(if (self.main_hub.placement == .Left) hub_width else 0, 0, screen.x - hub_width, screen.y);
-        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .viewport = viewport, .mouse_blocked = self.mini_map.mouse_over });
-        const blocked_recs = [_]rl.Rectangle{ self.main_hub.background_rec, self.mini_map.background_rec };
+        const content_mouse_over = self.main_hub.mouse_over and !rl.checkCollisionPointRec(self.input_handler.mouse.pos, self.main_hub.sidebar_rec);
+        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .viewport = viewport, .mouse_blocked = content_mouse_over or self.mini_map.mouse_over });
+        const blocked_recs = [_]rl.Rectangle{ self.main_hub.sidebar_rec, self.main_hub.main_hub_content.background_rec, self.mini_map.background_rec };
         self.map.update(&self.input_handler, &self.camera, &blocked_recs, self.main_hub.mouse_over or self.mini_map.mouse_over);
         self.input_handler.mouse.applyCursor();
         self._dev.update(self);

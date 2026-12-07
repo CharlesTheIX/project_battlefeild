@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const MapType = @import("utils.zig").MapType;
+const MapType = @import("map_comps/map.zig").MapType;
 
 pub const AssetData = enum {
     Map1,

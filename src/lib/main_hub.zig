@@ -1,44 +1,45 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("draw.zig").Draw;
-const Timer = @import("timer.zig").Timer;
 const Mouse = @import("input_comps/mouse.zig").Mouse;
 const InputHandler = @import("input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("utils.zig").getScreenDimensions;
+const getTextWidth = @import("utils.zig").getTextWidth;
 
 pub const MainHub = struct {
     pad: u8 = 8,
     expanded: bool = false,
     mouse_over: bool = false,
-    input_timer: Timer = .init(0.3),
-    expand_button: ExpandButton = .{},
+    main_hub_content: MainHubContent,
     placement: MainHubPlacement = .Left,
-    main_hub_content: MainHubContent = .{},
-    background_rec: rl.Rectangle = .init(0, 0, 0, 0),
+    building_button: BuildingsButton = .{},
+    sidebar_rec: rl.Rectangle = .init(0, 0, 0, 0),
 
     pub fn deinit(self: *MainHub) void {
         _ = self;
     }
 
-    pub fn draw(self: *MainHub) void {
-        Draw.rectangle(self.background_rec, .{ .color = rl.Color.black.alpha(0.7) });
+    pub fn draw(self: *MainHub, font: ?rl.Font) void {
+        Draw.rectangle(self.sidebar_rec, .{ .color = rl.Color.black.alpha(0.7) });
         const pad_f32: f32 = @as(f32, @floatFromInt(self.pad));
         var pos = rl.Vector2.init(pad_f32, pad_f32 * 2);
-        self.expand_button.draw(self, &pos);
-        pos.y += 32 + pad_f32;
+        self.building_button.draw(self, &pos);
+        if (self.expanded) self.main_hub_content.draw(&self.pad, font);
     }
 
-    pub fn init() MainHub {
-        return MainHub{};
+    pub fn init(allocator: std.mem.Allocator) MainHub {
+        const main_hub_content = MainHubContent.init(allocator);
+        return MainHub{ .main_hub_content = main_hub_content };
     }
 
     pub fn resize(self: *MainHub) void {
-        var bg_width: f32 = 48;
+        const sidebar_width: f32 = 48;
         const screen = getScreenDimensions();
-        if (self.expanded) bg_width = @max(@as(f32, @divFloor(screen.x, 8)), 100);
-        const bg_x = if (self.placement == .Right) screen.x - bg_width else 0;
-        const bg_rec = rl.Rectangle.init(bg_x, 0, bg_width, screen.y);
-        self.background_rec = bg_rec;
+        const bg_x = if (self.placement == .Right) screen.x - sidebar_width else 0;
+        const content_width = if (self.expanded) @min(256, @max(0, screen.x - sidebar_width)) else 0;
+        const content_x = if (self.placement == .Right) bg_x - content_width else sidebar_width;
+        self.sidebar_rec = .init(bg_x, 0, sidebar_width, screen.y);
+        self.main_hub_content.background_rec = .init(content_x, 0, content_width, screen.y);
     }
 
     fn toggleExpanded(self: *MainHub) void {
@@ -48,18 +49,20 @@ pub const MainHub = struct {
 
     pub fn update(self: *MainHub, input_handler_ptr: *InputHandler) void {
         const mouse_pos = input_handler_ptr.*.mouse.pos;
-        self.input_timer.update(rl.getFrameTime());
-        if (input_handler_ptr.*.keyboard.activeKeysInclude(&.{.M}, .{})) {
-            if (self.input_timer.state == .Running) return;
-            self.toggleExpanded();
-            self.input_timer.start();
-        }
-        if (rl.checkCollisionPointRec(mouse_pos, self.background_rec)) {
-            self.mouse_over = true;
+        const was_over_content = self.expanded and rl.checkCollisionPointRec(mouse_pos, self.main_hub_content.background_rec);
+        if (rl.isKeyPressed(.m)) self.toggleExpanded();
+        if (rl.checkCollisionPointRec(mouse_pos, self.sidebar_rec)) {
             const pad_f32: f32 = @as(f32, @floatFromInt(self.pad));
             var pos = rl.Vector2.init(pad_f32, pad_f32 * 2);
-            self.expand_button.update(self, &pos, &input_handler_ptr.*.mouse, &self.input_timer);
-        } else self.mouse_over = false;
+            self.building_button.update(self, &pos, &input_handler_ptr.*.mouse);
+        } else if (self.expanded and was_over_content) {
+            if (self.main_hub_content.update(self.pad, &input_handler_ptr.*.mouse)) self.toggleExpanded();
+        }
+        var mouse_over = false;
+        if (was_over_content) mouse_over = true;
+        if (rl.checkCollisionPointRec(mouse_pos, self.sidebar_rec)) mouse_over = true;
+        if (self.expanded and rl.checkCollisionPointRec(mouse_pos, self.main_hub_content.background_rec)) mouse_over = true;
+        self.mouse_over = mouse_over;
     }
 };
 
@@ -75,46 +78,83 @@ pub const MainHubPlacement = enum {
     }
 };
 
-pub const ExpandButton = struct {
-    pub fn draw(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) void {
+pub const BuildingsButton = struct {
+    pub fn draw(self: *BuildingsButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) void {
         const rec = self.getRec(main_hub_ptr, offset_ptr);
-        Draw.rectangle(rec, .{ .color = rl.Color.white });
+        Draw.rectangle(rec, .{ .color = rl.Color.violet });
     }
 
-    pub fn getRec(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) rl.Rectangle {
+    pub fn getRec(self: *BuildingsButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) rl.Rectangle {
         _ = self;
         const expanded = main_hub_ptr.*.expanded;
-        const background_rec = main_hub_ptr.*.background_rec;
-        var rec = rl.Rectangle.init(background_rec.x + offset_ptr.*.x, background_rec.y + offset_ptr.*.y, 32, 32);
-        if (expanded) rec.width = background_rec.width - main_hub_ptr.*.pad * 2;
+        const sidebar_rec = main_hub_ptr.*.sidebar_rec;
+        var rec = rl.Rectangle.init(sidebar_rec.x + offset_ptr.*.x, sidebar_rec.y + offset_ptr.*.y, 32, 32);
+        if (expanded) rec.width = sidebar_rec.width - main_hub_ptr.*.pad * 2;
         return rec;
     }
 
-    pub fn update(self: *ExpandButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2, mouse_ptr: *Mouse, input_timer_ptr: *Timer) void {
+    pub fn update(self: *BuildingsButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2, mouse_ptr: *Mouse) void {
         const is_hovered = rl.checkCollisionPointRec(mouse_ptr.*.pos, self.getRec(main_hub_ptr, offset_ptr));
         if (is_hovered) mouse_ptr.*.setCursor(.PointingHand);
-        if (input_timer_ptr.*.state == .Running) return;
-        if (is_hovered and mouse_ptr.*.activeClicksInclude(&.{.Left}, .{})) {
-            input_timer_ptr.*.start();
-            main_hub_ptr.toggleExpanded();
+        if (is_hovered and rl.isMouseButtonPressed(.left)) main_hub_ptr.toggleExpanded();
+    }
+};
+
+const BuildingsMenu = struct {
+    allocator: std.mem.Allocator,
+
+    pub fn draw(self: *BuildingsMenu, background_rec_ptr: *rl.Rectangle, pad_ptr: *u8, font: ?rl.Font, close_rec_ptr: *rl.Rectangle) void {
+        if (background_rec_ptr.*.width <= 0 or background_rec_ptr.*.height <= 0) return;
+        const pad_f32: f32 = @floatFromInt(pad_ptr.*);
+        Draw.rectangle(background_rec_ptr.*, .{ .color = rl.Color.black.alpha(0.6) });
+        rl.beginScissorMode(@intFromFloat(background_rec_ptr.*.x), @intFromFloat(background_rec_ptr.*.y), @intFromFloat(background_rec_ptr.*.width), @intFromFloat(background_rec_ptr.*.height));
+        var pos = rl.Vector2.init(background_rec_ptr.*.x + pad_f32, background_rec_ptr.*.y + pad_f32 * 2 + 6);
+        Draw.text(self.allocator, font, "Buildings", &pos, .{});
+        // rl.drawText("Buildings", @intFromFloat(background_rec.x + pad_f32), @intFromFloat(background_rec.y + pad_f32 * 2 + 6), 20, .white);
+        const close_rec = close_rec_ptr.*;
+        if (close_rec.width > 0 and close_rec.height > 0) {
+            Draw.rectangle(close_rec, .{ .color = rl.Color.white });
+            const font_size: u8 = 20;
+            const text_width = getTextWidth(self.allocator, font, "Close", font_size);
+            var close_pos = rl.Vector2.init(close_rec.x + (close_rec.width - text_width) * 0.5, close_rec.y + (close_rec.height - font_size) * 0.5);
+            Draw.text(self.allocator, font, "Close", &close_pos, .{ .font_size = font_size, .color = .black });
         }
+        rl.endScissorMode();
+    }
+
+    pub fn init(allocator: std.mem.Allocator) BuildingsMenu {
+        return BuildingsMenu{ .allocator = allocator };
     }
 };
 
 pub const MainHubContent = struct {
-    pub fn draw(self: *MainHubContent) void {
-        _ = self;
+    allocator: std.mem.Allocator,
+    buildings_menu: BuildingsMenu,
+    background_rec: rl.Rectangle = .init(0, 0, 0, 0),
+
+    pub fn draw(self: *MainHubContent, pad_ptr: *u8, font: ?rl.Font) void {
+        var rec = self.background_rec;
+        if (rec.width <= 0 or rec.height <= 0) return;
+        var close_rec = self.getCloseRec(pad_ptr.*);
+        self.buildings_menu.draw(&rec, pad_ptr, font, &close_rec);
     }
 
-    pub fn deinit(self: MainHubContent) void {
-        _ = self;
+    fn getCloseRec(self: *MainHubContent, pad: u8) rl.Rectangle {
+        const pad_f32: f32 = @floatFromInt(pad);
+        const width = @max(0, self.background_rec.width - pad_f32 * 2);
+        const height = @min(32, @max(0, self.background_rec.height - pad_f32 * 2));
+        return .init(self.background_rec.x + pad_f32, self.background_rec.y + self.background_rec.height - pad_f32 - height, width, height);
     }
 
-    pub fn init() MainHubContent {
-        return MainHubContent{};
+    pub fn init(allocator: std.mem.Allocator) MainHubContent {
+        const buildings_menu = BuildingsMenu.init(allocator);
+        return MainHubContent{ .allocator = allocator, .buildings_menu = buildings_menu };
     }
 
-    pub fn update(self: *MainHubContent) void {
-        _ = self;
+    pub fn update(self: *MainHubContent, pad: u8, mouse: *Mouse) bool {
+        const close_rec = self.getCloseRec(pad);
+        const hovered = close_rec.width > 0 and close_rec.height > 0 and rl.checkCollisionPointRec(mouse.pos, close_rec);
+        if (hovered) mouse.setCursor(.PointingHand);
+        return hovered and rl.isMouseButtonPressed(.left);
     }
 };
