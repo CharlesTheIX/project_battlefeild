@@ -102,15 +102,16 @@ pub const App = struct {
         }
         self.input_handler.update();
         self.mini_map.update(&self.map, &self.camera, &self.input_handler);
-        self.main_hub.update(&self.input_handler, self.mini_map.mouse_over);
+        const minimap_mouse_blocked = self.mini_map.mouse_over or self.mini_map.dragging;
+        self.main_hub.update(&self.input_handler, minimap_mouse_blocked);
         var map_rec: rl.Rectangle = self.map.getMapRec(.{});
         const screen = getScreenDimensions();
         const hub_width = @min(self.main_hub.sidebar_rec.width + self.main_hub.main_hub_content.background_rec.width, screen.x);
         const viewport = rl.Rectangle.init(if (self.main_hub.placement == .Left) hub_width else 0, 0, screen.x - hub_width, screen.y);
         const content_mouse_over = self.main_hub.mouse_over and !rl.checkCollisionPointRec(self.input_handler.mouse.pos, self.main_hub.sidebar_rec);
-        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .viewport = viewport, .mouse_blocked = content_mouse_over or self.mini_map.mouse_over });
+        self.camera.update(&self.input_handler, .{ .map_rec_ptr = &map_rec, .viewport = viewport, .mouse_blocked = content_mouse_over or minimap_mouse_blocked });
         const blocked_recs = [_]rl.Rectangle{ self.main_hub.sidebar_rec, self.main_hub.main_hub_content.background_rec, self.mini_map.background_rec };
-        self.map.update(&self.input_handler, &self.camera, &blocked_recs, self.main_hub.mouse_over or self.mini_map.mouse_over, self.main_hub.selected_building, self.main_hub.building_rotated);
+        self.map.update(&self.input_handler, &self.camera, &blocked_recs, self.main_hub.mouse_over or minimap_mouse_blocked, self.main_hub.selected_building, self.main_hub.building_rotated);
         self.input_handler.mouse.applyCursor();
         self._dev.update(self);
     }

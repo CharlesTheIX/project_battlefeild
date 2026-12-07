@@ -42,7 +42,9 @@ I/O handles, output writer, environment map, and shutdown flag.
   an aspect-preserving 240x180 panel at the bottom right by default. Its `size`,
   `pad`, and `placement` fields configure the panel (Left also anchors at the
   bottom). The orange camera quadrilateral tracks movement, zoom, and rotation.
-  Left-click the map preview to recenter the camera; padding is not clickable.
+  Left-click the map preview to recenter the camera, or hold and drag to move
+  it continuously. Drags are clamped to the preview's edges; padding cannot
+  start a drag.
   It uses the current `Map` renderer and recalculates its layout every update,
   so resizing and `Map.load` changes need no separate minimap reload or resources.
   `Map.load` applies the loaded dimensions, initial focus, and map type; call
@@ -100,7 +102,8 @@ I/O handles, output writer, environment map, and shutdown flag.
   The Main Hub and minimap block tile hover and new map selections; a drag
   started outside them is clipped at their boundaries, including on release.
   Mouse camera controls are disabled over the content panel and minimap; keyboard
-  controls remain available. Minimap clicks recenter in all camera states, subject to map snapping.
+  controls remain available. Minimap clicks and drags recenter in all camera states,
+  subject to map snapping.
   Leaving the window or losing focus cancels the gesture and keeps the
   previous selection.
 - Select a building in the Main Hub to preview it on the grid. Press `R` to

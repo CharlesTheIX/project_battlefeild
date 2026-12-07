@@ -9,6 +9,7 @@ const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
 pub const MiniMap = struct {
     pad: u8 = 8,
     mouse_over: bool = false,
+    dragging: bool = false,
     placement: MiniMapPlacement = .Right,
     size: rl.Vector2 = .init(256, 128),
     map_rec: rl.Rectangle = .init(0, 0, 0, 0),
@@ -76,15 +77,23 @@ pub const MiniMap = struct {
 
     pub fn update(self: *MiniMap, map: *const Map, camera: *Camera, input_handler: *InputHandler) void {
         self.resize(getScreenDimensions(), map);
-        if (self.map_rec.width <= 0 or self.map_rec.height <= 0) return;
-        if (!rl.isWindowFocused() or !rl.isCursorOnScreen()) return;
+        if (self.map_rec.width <= 0 or self.map_rec.height <= 0 or !rl.isWindowFocused() or !rl.isCursorOnScreen()) {
+            self.dragging = false;
+            return;
+        }
         const pos = input_handler.mouse.pos;
         self.mouse_over = rl.checkCollisionPointRec(pos, self.background_rec);
-        if (!self.mouse_over or !rl.checkCollisionPointRec(pos, self.map_rec)) return;
-        input_handler.mouse.setCursor(.PointingHand);
-        if (rl.isMouseButtonPressed(.left)) {
+        const over_map = rl.checkCollisionPointRec(pos, self.map_rec);
+        if (over_map or self.dragging) input_handler.mouse.setCursor(.PointingHand);
+        if (over_map and rl.isMouseButtonPressed(.left)) self.dragging = true;
+        if (self.dragging) {
+            const clamped_pos = rl.Vector2.init(
+                std.math.clamp(pos.x, self.map_rec.x, self.map_rec.x + self.map_rec.width),
+                std.math.clamp(pos.y, self.map_rec.y, self.map_rec.y + self.map_rec.height),
+            );
             camera.movement.mouse_pan_active = false;
-            camera.setMovementTarget(rl.getScreenToWorld2D(pos, self.rl_camera));
+            camera.setMovementTarget(rl.getScreenToWorld2D(clamped_pos, self.rl_camera));
+            if (!rl.isMouseButtonDown(.left)) self.dragging = false;
         }
     }
 };
