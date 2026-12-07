@@ -31,6 +31,17 @@ pub const Building = union(BuildingType) {
         return position_greater_than_zero and position_within_x_bounds and position_within_y_bounds;
     }
 
+    pub fn overlaps(self: Building, other: Building) bool {
+        const position = self.tile();
+        const size = self.dimensions();
+        const other_position = other.tile();
+        const other_size = other.dimensions();
+        return position.x < other_position.x + @as(f32, @floatFromInt(other_size[0])) and
+            position.x + @as(f32, @floatFromInt(size[0])) > other_position.x and
+            position.y < other_position.y + @as(f32, @floatFromInt(other_size[1])) and
+            position.y + @as(f32, @floatFromInt(size[1])) > other_position.y;
+    }
+
     pub fn init(building_type: BuildingType, position: rl.Vector2, rotated: bool) Building {
         const building_data = BuildingData{ .tile = position, .rotated = rotated };
         return switch (building_type) {

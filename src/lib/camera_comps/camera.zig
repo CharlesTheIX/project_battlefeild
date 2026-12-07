@@ -59,10 +59,24 @@ pub const Camera = struct {
     }
 
     pub fn snapToMap(self: *Camera, map: *const Map, viewport: rl.Rectangle) void {
-        if (!self.snap_to_map or map.map_type == .Orthographic) return;
+        if (!self.snap_to_map) return;
         const zoom = @max(self.rl_camera.zoom, 0.0001);
         const viewport_center = rl.Vector2.init(viewport.x + viewport.width * 0.5, viewport.y + viewport.height * 0.5);
         const world_offset = rotateVector(viewport_center.subtract(self.rl_camera.offset).scale(1.0 / zoom), -self.rl_camera.rotation);
+        if (map.map_type == .Orthographic) {
+            const map_rec = map.getMapRec(.{});
+            const horizontal = rotateVector(.init(viewport.width * 0.5 / zoom, 0), -self.rl_camera.rotation);
+            const vertical = rotateVector(.init(0, viewport.height * 0.5 / zoom), -self.rl_camera.rotation);
+            const half_width = @min(@abs(horizontal.x) + @abs(vertical.x), map_rec.width * 0.5);
+            const half_height = @min(@abs(horizontal.y) + @abs(vertical.y), map_rec.height * 0.5);
+            for ([_]*rl.Vector2{ &self.rl_camera.target, &self.movement.target }) |target| {
+                var center = target.*.add(world_offset);
+                center.x = std.math.clamp(center.x, map_rec.x + half_width, map_rec.x + map_rec.width - half_width);
+                center.y = std.math.clamp(center.y, map_rec.y + half_height, map_rec.y + map_rec.height - half_height);
+                target.* = center.subtract(world_offset);
+            }
+            return;
+        }
         const margin: f32 = 5;
         const max_x = @as(f32, @floatFromInt(map.tile_count_x)) + margin;
         const max_y = @as(f32, @floatFromInt(map.tile_count_y)) + margin;

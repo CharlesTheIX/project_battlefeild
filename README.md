@@ -86,11 +86,15 @@ I/O handles, output writer, environment map, and shutdown flag.
 - Rotation is updated only in **Free** state when `snap_to_map` is `false`.
   In **Follow**, rotation is not updated.
 - With `snap_to_map` enabled in **Free** or **Follow**, the center of the
-  viewport outside the Main Hub is constrained to the grid plus a five-tile
-  margin on each grid axis. This keeps all corners reachable; the rest of the
-  viewport can show more than five tiles beyond the grid. Movement can continue
-  along an edge when the other axis reaches its limit. Rotation is skipped in
-  **Free** while snapping is enabled.
+  viewport outside the Main Hub is constrained to the isometric grid plus a
+  five-tile margin on each grid axis. This keeps all corners reachable; the
+  rest of the viewport can show more than five tiles beyond the grid.
+  Orthographic maps instead clamp the visible viewport to the grid rectangle,
+  without extra tile margins. If the viewport is larger than the grid on an
+  axis, the grid is centered on that axis. Both modes account for the Main Hub
+  width and placement. Movement can continue along an edge when the other
+  axis reaches its limit. Rotation is skipped in **Free** while snapping is
+  enabled.
 - **Follow** zooms and interpolates toward the optional target. The current app
   passes no target, leaving Follow without an externally supplied destination.
 - Middle mouse pans; WASD or arrow keys move the camera; Shift makes keyboard
@@ -111,7 +115,9 @@ I/O handles, output writer, environment map, and shutdown flag.
   rotate, left-click to place it, or right-click (or the panel's Close button)
   to cancel. The selected building remains active for repeated placement;
   choosing another resets its rotation.
-  Buildings must fit inside the map and are retained until the map is reloaded.
+  Buildings must fit inside the map and cannot overlap existing buildings;
+  touching edges is allowed. Invalid footprints are shown in red and cannot
+  be placed. Buildings are retained until the map is reloaded.
 - `Draw.assetImageTexture` currently derives a full-image source rectangle;
   its `src_rec` option is not used.
 - The developer overlay's map screen is currently an empty placeholder.

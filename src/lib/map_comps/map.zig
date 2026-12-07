@@ -197,8 +197,17 @@ pub const Map = struct {
                 const footprint = Building.init(building, tile, building_rotated);
                 self.building_preview = footprint;
                 self.building_preview_valid = footprint.fits(self.tile_count_x, self.tile_count_y);
+                if (self.building_preview_valid) {
+                    for (self.buildings.items) |existing| {
+                        if (footprint.overlaps(existing)) {
+                            self.building_preview_valid = false;
+                            break;
+                        }
+                    }
+                }
                 if (self.building_preview_valid and place) {
                     self.buildings.append(self.allocator, footprint) catch @panic("Failed to store building");
+                    self.building_preview_valid = false;
                 }
             }
         }

@@ -12,6 +12,8 @@ pub const MapData = struct {
         var map_data: MapData = .{};
         var slice_it = std.mem.splitSequence(u8, slice, "\n");
         while (slice_it.next()) |line| {
+            if (line.len == 0) continue;
+            if (line[0] == '#') continue;
             var key_value = std.mem.splitSequence(u8, line, "=");
             const key = key_value.next() orelse continue;
             const value = key_value.next() orelse continue;

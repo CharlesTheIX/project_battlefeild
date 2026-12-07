@@ -10,6 +10,8 @@ pub const ImageData = struct {
         var image_data: ImageData = .{ .width = 0, .height = 0 };
         var slice_it = std.mem.splitSequence(u8, slice, "\n");
         while (slice_it.next()) |line| {
+            if (line.len == 0) continue;
+            if (line[0] == '#') continue;
             var key_value = std.mem.splitSequence(u8, line, "=");
             const key = key_value.next() orelse continue;
             const value = key_value.next() orelse continue;
