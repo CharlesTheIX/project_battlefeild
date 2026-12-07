@@ -85,11 +85,12 @@ I/O handles, output writer, environment map, and shutdown flag.
   immediately, so it does not process zoom, movement, or rotation.
 - Rotation is updated only in **Free** state when `snap_to_map` is `false`.
   In **Follow**, rotation is not updated.
-- With `snap_to_map` enabled in **Free** or **Follow**, camera movement is
-  clamped to the map using the screen area outside the Main Hub. Map edges
-  remain reachable when the hub is expanded or placed on either side. A map
-  smaller than the available viewport is centered in that area. Rotation is
-  skipped in **Free** while snapping is enabled.
+- With `snap_to_map` enabled in **Free** or **Follow**, the center of the
+  viewport outside the Main Hub is constrained to the grid plus a five-tile
+  margin on each grid axis. This keeps all corners reachable; the rest of the
+  viewport can show more than five tiles beyond the grid. Movement can continue
+  along an edge when the other axis reaches its limit. Rotation is skipped in
+  **Free** while snapping is enabled.
 - **Follow** zooms and interpolates toward the optional target. The current app
   passes no target, leaving Follow without an externally supplied destination.
 - Middle mouse pans; WASD or arrow keys move the camera; Shift makes keyboard

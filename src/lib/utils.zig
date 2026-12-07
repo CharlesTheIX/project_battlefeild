@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const MapType = @import("map_comps/map.zig").MapType;
+const MapType = @import("map_comps/map_type.zig").MapType;
 
 const tile_size = 32;
 

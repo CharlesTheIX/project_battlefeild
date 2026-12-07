@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../lib/draw.zig").Draw;
-const MainHub = @import("../lib/main_hub.zig").MainHub;
+const MainHub = @import("../lib/main_hub_comps/main_hub.zig").MainHub;
 const sliceToSentinel = @import("../lib/utils.zig").sliceToSentinel;
 
 pub fn drawMainHubScreen(allocator: std.mem.Allocator, pos_ptr: *rl.Vector2, main_hub_ptr: *MainHub, font: ?rl.Font) void {

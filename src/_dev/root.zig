@@ -24,7 +24,7 @@ pub const Dev = struct {
     pub fn draw(self: *Dev, app_ptr: *App) void {
         if (self.active_screen) |screen| {
             const background_rec = rl.Rectangle.init(0, 0, @as(f32, @floatFromInt(rl.getScreenWidth())), @as(f32, @floatFromInt(rl.getScreenHeight())));
-            const background_color = rl.Color.black.alpha(0.8);
+            const background_color = rl.Color.black.alpha(0.7);
             rl.drawRectangleRec(background_rec, background_color);
             var pos = rl.Vector2.init(@as(f32, @floatFromInt(init_pos_x)), @as(f32, @floatFromInt(init_pos_y)));
             const font = app_ptr.*.font;

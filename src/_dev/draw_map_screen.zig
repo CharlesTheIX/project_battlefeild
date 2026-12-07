@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../lib/draw.zig").Draw;
-const Camera = @import("../lib/camera.zig").Camera;
 const Map = @import("../lib/map_comps/map.zig").Map;
+const Camera = @import("../lib/camera_comps/camera.zig").Camera;
 const InputHandler = @import("../lib/input_comps/input_handler.zig").InputHandler;
 const sliceToSentinel = @import("../lib/utils.zig").sliceToSentinel;
 

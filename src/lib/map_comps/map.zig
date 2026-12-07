@@ -1,12 +1,13 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../draw.zig").Draw;
-const Camera = @import("../camera.zig").Camera;
-const Building = @import("buildings.zig").Building;
-const AssetData = @import("../assets.zig").AssetData;
-const BuildingType = @import("buildings.zig").BuildingType;
+const MapType = @import("map_type.zig").MapType;
+const Camera = @import("../camera_comps/camera.zig").Camera;
 const MapSelection = @import("map_selection.zig").MapSelection;
+const Building = @import("../building_comps/building.zig").Building;
+const AssetData = @import("../asset_comps/asset_data.zig").AssetData;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
+const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
 const getTileDimensions = @import("../utils.zig").getTileDimensions;
 
 pub const Map = struct {
@@ -47,6 +48,10 @@ pub const Map = struct {
         self.drawTileGrid();
     }
 
+    fn drawBackground(self: *const Map) void {
+        Draw.rectangle(self.getMapRec(.{}), .{ .color = rl.Color.black });
+    }
+
     pub fn drawBuildingPreview(self: *const Map) void {
         const preview = self.building_preview orelse return;
         const tile = preview.tile();
@@ -69,10 +74,6 @@ pub const Map = struct {
         Draw.line(&left, &bottom, color, .{});
         Draw.line(&bottom, &right, color, .{});
         Draw.line(&right, &top, color, .{});
-    }
-
-    fn drawBackground(self: *const Map) void {
-        Draw.rectangle(self.getMapRec(.{}), .{ .color = rl.Color.white.alpha(0.3) });
     }
 
     fn drawHoveredTile(self: *const Map) void {
@@ -213,24 +214,5 @@ pub const Map = struct {
                 return .init((x + y) * 0.5, (y - x) * 0.5);
             },
         }
-    }
-};
-
-pub const MapType = enum {
-    Invalid,
-    Isometric,
-    Orthographic,
-    pub fn fromSlice(slice: []const u8) MapType {
-        if (std.mem.eql(u8, slice, "isometric")) return .Isometric;
-        if (std.mem.eql(u8, slice, "orthographic")) return .Orthographic;
-        return .Invalid;
-    }
-    pub fn toSlice(self: MapType, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
-        const c = opts.case;
-        return switch (self) {
-            .Isometric => if (c == .Upper) "Isometric" else "isometric",
-            .Orthographic => if (c == .Upper) "Orthographic" else "orthographic",
-            .Invalid => if (c == .Upper) "Invalid" else "invalid",
-        };
     }
 };

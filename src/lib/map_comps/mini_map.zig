@@ -2,7 +2,8 @@ const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("map.zig").Map;
 const Draw = @import("../draw.zig").Draw;
-const Camera = @import("../camera.zig").Camera;
+const Camera = @import("../camera_comps/camera.zig").Camera;
+const MiniMapPlacement = @import("mini_map_placement.zig").MiniMapPlacement;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
 
@@ -22,7 +23,7 @@ pub const MiniMap = struct {
 
     pub fn draw(self: *const MiniMap, map: *const Map, camera: *const Camera) void {
         if (self.map_rec.width <= 0 or self.map_rec.height <= 0) return;
-        Draw.rectangle(self.background_rec, .{ .color = rl.Color.black.alpha(0.7) });
+        Draw.rectangle(self.background_rec, .{ .color = rl.Color.white.alpha(0.7) });
         rl.beginScissorMode(@intFromFloat(self.map_rec.x), @intFromFloat(self.map_rec.y), @intFromFloat(self.map_rec.width), @intFromFloat(self.map_rec.height));
         rl.beginMode2D(self.rl_camera);
         map.draw();
@@ -95,17 +96,5 @@ pub const MiniMap = struct {
             camera.setMovementTarget(rl.getScreenToWorld2D(clamped_pos, self.rl_camera));
             if (!rl.isMouseButtonDown(.left)) self.dragging = false;
         }
-    }
-};
-
-pub const MiniMapPlacement = enum {
-    Left,
-    Right,
-    pub fn toSlice(self: MiniMapPlacement, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
-        const c = opts.case;
-        return switch (self) {
-            .Left => if (c == .Upper) "Left" else "left",
-            .Right => if (c == .Upper) "Right" else "right",
-        };
     }
 };
