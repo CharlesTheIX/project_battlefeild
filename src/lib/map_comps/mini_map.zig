@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Draw = @import("../draw.zig").Draw;
 const Map = @import("map.zig").Map;
+const Draw = @import("../draw.zig").Draw;
 const Camera = @import("../camera.zig").Camera;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
@@ -10,30 +10,32 @@ pub const MiniMap = struct {
     pad: u8 = 8,
     mouse_over: bool = false,
     placement: MiniMapPlacement = .Right,
-    size: rl.Vector2 = .init(240, 180),
-    background_rec: rl.Rectangle = .init(0, 0, 0, 0),
+    size: rl.Vector2 = .init(256, 128),
     map_rec: rl.Rectangle = .init(0, 0, 0, 0),
+    background_rec: rl.Rectangle = .init(0, 0, 0, 0),
     rl_camera: rl.Camera2D = .{ .offset = .zero(), .target = .zero(), .rotation = 0, .zoom = 1 },
+
+    pub fn deinit(self: *MiniMap) void {
+        _ = self;
+    }
 
     pub fn draw(self: *const MiniMap, map: *const Map, camera: *const Camera) void {
         if (self.map_rec.width <= 0 or self.map_rec.height <= 0) return;
-        Draw.rectangle(self.background_rec, .{ .color = rl.Color.black.alpha(0.85), .has_border = true, .border_color = rl.Color.orange });
+        Draw.rectangle(self.background_rec, .{ .color = rl.Color.black.alpha(0.7) });
         rl.beginScissorMode(@intFromFloat(self.map_rec.x), @intFromFloat(self.map_rec.y), @intFromFloat(self.map_rec.width), @intFromFloat(self.map_rec.height));
         rl.beginMode2D(self.rl_camera);
         map.draw();
         rl.endMode2D();
-        const corners = self.getViewportCorners(getScreenDimensions(), camera.rl_camera);
-        const fill = rl.Color.orange.alpha(0.15);
-        rl.drawTriangle(corners[0], corners[3], corners[2], fill);
-        rl.drawTriangle(corners[0], corners[2], corners[1], fill);
+        const color = rl.Color.orange.alpha(0.15);
+        var corners = self.getViewportCorners(getScreenDimensions(), camera.rl_camera);
+        Draw.triangle(&corners[0], &corners[3], &corners[2], color);
+        Draw.triangle(&corners[0], &corners[2], &corners[1], color);
         for (corners, 0..) |corner, i| {
-            rl.drawLineEx(corner, corners[(i + 1) % corners.len], 2, rl.Color.orange);
+            var start = corner;
+            var end = corners[(i + 1) % corners.len];
+            Draw.line(&start, &end, rl.Color.orange, .{ .thickness = 2 });
         }
         rl.endScissorMode();
-    }
-
-    pub fn deinit(self: *MiniMap) void {
-        _ = self;
     }
 
     pub fn init() MiniMap {
@@ -54,21 +56,21 @@ pub const MiniMap = struct {
         self.map_rec = .init(0, 0, 0, 0);
         self.background_rec = .init(0, 0, 0, 0);
         if (map.tile_count_x == 0 or map.tile_count_y == 0) return;
-        const pad: f32 = @floatFromInt(self.pad);
-        const width = @min(self.size.x, screen.x - pad * 2);
-        const height = @min(self.size.y, screen.y - pad * 2);
-        if (width <= pad * 2 or height <= pad * 2) return;
-        const x = if (self.placement == .Right) screen.x - width - pad else pad;
-        self.background_rec = .init(x, screen.y - height - pad, width, height);
+        // const pad: f32 = @floatFromInt(self.pad);
+        const width = @min(self.size.x, screen.x);
+        const height = @min(self.size.y, screen.y);
+        if (width <= 0 or height <= 0) return;
         const bounds = map.getMapRec(.{});
-        const scale = @min((width - pad * 2) / bounds.width, (height - pad * 2) / bounds.height);
+        const x = if (self.placement == .Right) screen.x - width else 0;
+        self.background_rec = .init(x, screen.y - height, width, height);
+        const scale = @min(width / bounds.width, height / bounds.height);
         const centre = rl.Vector2.init(x + width * 0.5, self.background_rec.y + height * 0.5);
         self.map_rec = .init(centre.x - bounds.width * scale * 0.5, centre.y - bounds.height * scale * 0.5, bounds.width * scale, bounds.height * scale);
         self.rl_camera = .{
-            .offset = centre,
-            .target = .init(bounds.x + bounds.width * 0.5, bounds.y + bounds.height * 0.5),
             .rotation = 0,
             .zoom = scale,
+            .offset = centre,
+            .target = .init(bounds.x + bounds.width * 0.5, bounds.y + bounds.height * 0.5),
         };
     }
 
@@ -83,7 +85,6 @@ pub const MiniMap = struct {
         if (rl.isMouseButtonPressed(.left)) {
             camera.movement.mouse_pan_active = false;
             camera.setMovementTarget(rl.getScreenToWorld2D(pos, self.rl_camera));
-            std.log.info("Minimap click: screen=({d}, {d}), world=({d}, {d}), camera offset=({d}, {d})", .{ pos.x, pos.y, camera.rl_camera.target.x, camera.rl_camera.target.y, camera.rl_camera.offset.x, camera.rl_camera.offset.y });
         }
     }
 };

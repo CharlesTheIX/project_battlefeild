@@ -1,4 +1,4 @@
-tile_count_x=101
-tile_count_y=101
+tile_count_x=501
+tile_count_y=501
 map_type=isometric
 init_tile_focus=50,50

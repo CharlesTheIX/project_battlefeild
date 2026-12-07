@@ -117,7 +117,17 @@ pub const MapSelection = struct {
         };
     }
 
-    pub fn update(self: *MapSelection, map: *const Map, mouse_pos: rl.Vector2, rl_camera: rl.Camera2D, blocked_recs: []const rl.Rectangle, mouse_blocked: bool, active: bool, pressed: bool, down: bool) void {
+    pub fn update(
+        self: *MapSelection,
+        map: *const Map,
+        mouse_pos: rl.Vector2,
+        rl_camera: rl.Camera2D,
+        blocked_recs: []const rl.Rectangle,
+        mouse_blocked: bool,
+        active: bool,
+        pressed: bool,
+        down: bool,
+    ) void {
         if (!active) {
             self.start = null;
             self.dragging = false;
@@ -145,7 +155,6 @@ pub const MapSelection = struct {
         const delta = self.end.subtract(self.start_screen);
         if (delta.x * delta.x + delta.y * delta.y >= 16) self.dragging = true;
         if (self.dragging) self.updatePreview(map, rl_camera);
-
         if (!down) {
             if (self.dragging) {
                 std.mem.swap(std.ArrayList(rl.Vector2), &self.selected_tiles, &self.preview);
@@ -171,7 +180,6 @@ pub const MapSelection = struct {
             .init(rec.x + rec.width, rec.y + rec.height),
             .init(rec.x, rec.y + rec.height),
         };
-
         var max = rl.Vector2.zero();
         var corners: [4]rl.Vector2 = undefined;
         var min = rl.Vector2.init(@floatFromInt(map.tile_count_x), @floatFromInt(map.tile_count_y));

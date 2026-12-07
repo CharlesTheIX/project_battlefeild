@@ -48,8 +48,10 @@ I/O handles, output writer, environment map, and shutdown flag.
   `Map.load` applies the loaded dimensions, initial focus, and map type; call
   `Camera.load` too when the camera should reset to the loaded initial focus.
 - **`MainHub`** (`src/lib/main_hub.zig`) has a sidebar button and an `M`
-  shortcut that toggle a content panel next to the sidebar. The panel contains
-  a placeholder title and a close button, and remains open when resized.
+  shortcut that toggle a buildings panel next to the sidebar. The panel remains
+  open when resized and offers 1x1, 3x3, and 3x5 building footprints.
+- **`Building` / `BuildingType`** (`src/lib/map_comps/buildings.zig`) describe
+  tagged building variants, their grid positions, and rotated footprints.
 - **`InputHandler`** (`src/lib/input_handler.zig`) updates `Mouse` and
   `Keyboard` state. Both use a hash map keyed by a finite enum and store an
   incrementing press ID, which supports querying the most recently pressed
@@ -101,6 +103,11 @@ I/O handles, output writer, environment map, and shutdown flag.
   controls remain available. Minimap clicks recenter in all camera states, subject to map snapping.
   Leaving the window or losing focus cancels the gesture and keeps the
   previous selection.
+- Select a building in the Main Hub to preview it on the grid. Press `R` to
+  rotate, left-click to place it, or right-click (or the panel's Close button)
+  to cancel. The selected building remains active for repeated placement;
+  choosing another resets its rotation.
+  Buildings must fit inside the map and are retained until the map is reloaded.
 - `Draw.assetImageTexture` currently derives a full-image source rectangle;
   its `src_rec` option is not used.
 - The developer overlay's map screen is currently an empty placeholder.

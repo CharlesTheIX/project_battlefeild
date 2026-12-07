@@ -23,6 +23,12 @@ pub const Draw = struct {
         }
     }
 
+    pub fn line(p1_ptr: *rl.Vector2, p2_ptr: *rl.Vector2, color: rl.Color, opts: struct { thickness: f32 = 0 }) void {
+        if (opts.thickness <= 0) {
+            rl.drawLineV(p1_ptr.*, p2_ptr.*, color);
+        } else rl.drawLineEx(p1_ptr.*, p2_ptr.*, opts.thickness, color);
+    }
+
     pub fn rectangle(
         rec: rl.Rectangle,
         opts: struct { color: rl.Color = .white, origin: rl.Vector2 = .zero(), rotation: f32 = 0.0, has_border: bool = false, border_thickness: f32 = 1.0, border_color: rl.Color = .white },
@@ -53,5 +59,9 @@ pub const Draw = struct {
             const font_size = @as(i32, @intCast(opts.font_size));
             rl.drawText(content_sentinel, pos_x, pos_y, font_size, tint);
         }
+    }
+
+    pub fn triangle(p1_ptr: *rl.Vector2, p2_ptr: *rl.Vector2, p3_ptr: *rl.Vector2, color: rl.Color) void {
+        rl.drawTriangle(p1_ptr.*, p2_ptr.*, p3_ptr.*, color);
     }
 };
