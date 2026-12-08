@@ -38,6 +38,9 @@ I/O handles, output writer, environment map, and shutdown flag.
   size. Before the camera transform, the grid's top touches `y=0` and its left
   touches `x=0`. The tile under the mouse is highlighted, accounting for camera
   movement, zoom, and rotation.
+- **`Player`** (`src/lib/player_comps/player.zig`) is a one-tile footprint
+  spawned at `init_tile_focus`. Its position and destination are stored in tile
+  coordinates, so drawing and movement follow the map's projection.
 - **`MiniMap`** (`src/lib/map_comps/mini_map.zig`) displays the entire map in
   an aspect-preserving 240x180 panel at the bottom right by default. Its `size`,
   `pad`, and `placement` fields configure the panel (Left also anchors at the
@@ -100,6 +103,30 @@ I/O handles, output writer, environment map, and shutdown flag.
 - Middle mouse pans; WASD or arrow keys move the camera; Shift makes keyboard
   movement faster and changes horizontal wheel input to zoom. Alt plus wheel
   rotates. Brackets rotate and `=` / `-` adjust zoom. Zoom is clamped to 1–10.
+- Left-click the green player to select it (yellow); left-click elsewhere on
+  the map to deselect it. A pending right-click destination continues updating
+  until reached, even while unselected; new movement commands require selection.
+  While selected, WASD/arrow keys
+  control the player instead of panning the camera. Right-click the map to
+  move the selected player to that location. UI clicks are ignored; player
+  controls pause during building placement, developer overlays, or loss of focus.
+  `Player.update_from_keyboard` and `update_from_click` independently enable
+  either input method; both default to enabled. Keyboard movement replaces a
+  pending right-click command.
+- Use `Player.setMovementMode` to choose `CardinalFree` (default, continuous
+  four-direction movement), `CardinalTiled` (whole-tile four-direction steps),
+  or `EightDirectionalFree` (continuous eight-direction movement). Cardinal
+  keyboard input gives the horizontal axis priority if both axes are pressed.
+  In isometric maps these directions follow the projected tile axes, not
+  screen axes. Speed defaults to four tiles per second; diagonal free movement
+  is normalized in tile space. Tiled keyboard movement steps immediately and
+  repeats while held. Switching to tiled mode snaps to the nearest tile.
+  Right-click routes move along the tile X axis, then Y, or along a tile-space
+  diagonal followed by an axis in eight-direction mode. The whole footprint
+  stays within the map. Routes currently ignore buildings and do not perform
+  pathfinding; `requestMovement` is the destination-command entry point for
+  future waypoint/pathfinding support. Call `Player.load` after reloading a map
+  to reset its spawn and selection.
 - Left-click a tile to select it, or drag at least 4 screen pixels to select
   tiles at least 50% covered by the screen-aligned box, even when the drag
   starts outside the grid. Releasing stores the new selection, replacing the

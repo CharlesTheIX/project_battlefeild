@@ -3,6 +3,7 @@ const rl = @import("raylib");
 const Dice = @import("lib/dice.zig").Dice;
 const _Dev = @import("_dev/root.zig").Dev;
 const Map = @import("lib/map_comps/map.zig").Map;
+const Player = @import("lib/player_comps/player.zig").Player;
 const Camera = @import("lib/camera_comps/camera.zig").Camera;
 const MiniMap = @import("lib/map_comps/mini_map.zig").MiniMap;
 const MainHub = @import("lib/main_hub_comps/main_hub.zig").MainHub;
@@ -14,6 +15,7 @@ const writeLine = @import("lib/utils.zig").writeLine;
 pub const App = struct {
     _dev: _Dev,
     map: Map,
+    player: Player,
     dice: Dice,
     camera: Camera,
     ctx_ptr: *AppCtx,
@@ -40,6 +42,7 @@ pub const App = struct {
         rl.clearBackground(.black);
         rl.beginMode2D(self.camera.rl_camera);
         self.map.draw();
+        self.player.draw(&self.map);
         self.map.drawBuildingPreview();
         rl.endMode2D();
         self.map.selection.draw(self.camera.rl_camera);
@@ -58,6 +61,7 @@ pub const App = struct {
         const map = Map.init(ctx_ptr.*.allocator, .Map1);
         return App{
             .map = map,
+            .player = Player.init(&map),
             ._dev = _dev,
             .dice = dice,
             .camera = camera,
@@ -103,14 +107,28 @@ pub const App = struct {
         self.input_handler.update();
         self.mini_map.update(&self.map, &self.camera, &self.input_handler);
         const minimap_mouse_blocked = self.mini_map.mouse_over or self.mini_map.dragging;
+        const placing_building = self.main_hub.selected_building != null;
         self.main_hub.update(&self.input_handler, minimap_mouse_blocked);
+        const mouse_blocked = self.main_hub.mouse_over or minimap_mouse_blocked;
+        const player_active = rl.isWindowFocused() and rl.isCursorOnScreen() and
+            self._dev.active_screen == null and !placing_building and self.main_hub.selected_building == null;
+        const pointer_tile = self.map.worldToTile(self.input_handler.mouse.getMouseWorldPos(self.camera.rl_camera));
+        self.player.update(&self.map, .{
+            .direction = Player.keyboardDirection(&self.input_handler.keyboard),
+            .pointer_tile = pointer_tile,
+            .select = rl.isMouseButtonPressed(.left),
+            .move = rl.isMouseButtonPressed(.right),
+            .active = player_active,
+            .mouse_blocked = mouse_blocked,
+        }, rl.getFrameTime());
         const screen = getScreenDimensions();
         const hub_width = @min(self.main_hub.sidebar_rec.width + self.main_hub.main_hub_content.background_rec.width, screen.x);
         const viewport = rl.Rectangle.init(if (self.main_hub.placement == .Left) hub_width else 0, 0, screen.x - hub_width, screen.y);
         const content_mouse_over = self.main_hub.mouse_over and !rl.checkCollisionPointRec(self.input_handler.mouse.pos, self.main_hub.sidebar_rec);
-        self.camera.update(&self.input_handler, .{ .map = &self.map, .viewport = viewport, .mouse_blocked = content_mouse_over or minimap_mouse_blocked });
+        const player_keyboard_active = self.player.selected and self.player.update_from_keyboard and self.main_hub.selected_building == null;
+        self.camera.update(&self.input_handler, .{ .map = &self.map, .viewport = viewport, .mouse_blocked = content_mouse_over or minimap_mouse_blocked, .keyboard_blocked = player_keyboard_active });
         const blocked_recs = [_]rl.Rectangle{ self.main_hub.sidebar_rec, self.main_hub.main_hub_content.background_rec, self.mini_map.background_rec };
-        self.map.update(&self.input_handler, &self.camera, &blocked_recs, self.main_hub.mouse_over or minimap_mouse_blocked, self.main_hub.selected_building, self.main_hub.building_rotated);
+        self.map.update(&self.input_handler, &self.camera, &blocked_recs, mouse_blocked, self.main_hub.selected_building, self.main_hub.building_rotated, self.player.selected);
         self.input_handler.mouse.applyCursor();
         self._dev.update(self);
     }

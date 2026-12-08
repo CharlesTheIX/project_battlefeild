@@ -88,14 +88,14 @@ pub const Camera = struct {
         }
     }
 
-    pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map: ?*const Map = null, viewport: ?rl.Rectangle = null, mouse_blocked: bool = false }) void {
+    pub fn update(self: *Camera, input_handler_ptr: *InputHandler, opts: struct { target: ?rl.Vector2 = null, map: ?*const Map = null, viewport: ?rl.Rectangle = null, mouse_blocked: bool = false, keyboard_blocked: bool = false }) void {
         const screen = getScreenDimensions();
         const viewport = opts.viewport orelse rl.Rectangle.init(0, 0, screen.x, screen.y);
         switch (self.state) {
             .Fixed => return,
             .Free => {
                 self.updateZoom(input_handler_ptr, opts.mouse_blocked);
-                self.updateMovement(input_handler_ptr, opts.mouse_blocked);
+                self.updateMovement(input_handler_ptr, opts.mouse_blocked, opts.keyboard_blocked);
                 if (self.snap_to_map) {
                     if (opts.map) |map| self.snapToMap(map, viewport);
                 } else self.updateRotation(input_handler_ptr, opts.mouse_blocked);
@@ -115,10 +115,10 @@ pub const Camera = struct {
         }
     }
 
-    fn updateMovement(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {
+    fn updateMovement(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool, keyboard_blocked: bool) void {
         if (self.movement.update_from_click) self.updateMovementFromClick(input_handler_ptr, mouse_blocked);
         if (self.movement.update_from_mouse and !mouse_blocked) self.updateMovementFromScroll(input_handler_ptr);
-        if (!self.movement.mouse_pan_active and self.movement.update_from_keyboard) self.updateMovementFromInput(input_handler_ptr);
+        if (!keyboard_blocked and !self.movement.mouse_pan_active and self.movement.update_from_keyboard) self.updateMovementFromInput(input_handler_ptr);
     }
 
     fn updateMovementFromClick(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {

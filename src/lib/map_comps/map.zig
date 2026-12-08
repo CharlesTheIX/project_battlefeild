@@ -102,7 +102,7 @@ pub const Map = struct {
         }
     }
 
-    fn drawTileHighlight(self: *const Map, tile: rl.Vector2, color: rl.Color) void {
+    pub fn drawTileHighlight(self: *const Map, tile: rl.Vector2, color: rl.Color) void {
         var top = self.tileToWorld(tile);
         var left = self.tileToWorld(tile.add(.init(0, 1)));
         var right = self.tileToWorld(tile.add(.init(1, 0)));
@@ -171,11 +171,11 @@ pub const Map = struct {
         }
     }
 
-    pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, blocked_recs: []const rl.Rectangle, mouse_blocked: bool, selected_building: ?BuildingType, building_rotated: bool) void {
+    pub fn update(self: *Map, input_handler_ptr: *InputHandler, camera_ptr: *Camera, blocked_recs: []const rl.Rectangle, mouse_blocked: bool, selected_building: ?BuildingType, building_rotated: bool, player_selected: bool) void {
         const active = rl.isWindowFocused() and rl.isCursorOnScreen();
         var hovered_tile: ?rl.Vector2 = null;
         if (active and !mouse_blocked) hovered_tile = self.mousePosToMapTile(input_handler_ptr, camera_ptr.*.rl_camera);
-        self.hovered_tile = if (selected_building == null) hovered_tile else null;
+        self.hovered_tile = if (selected_building == null and !player_selected) hovered_tile else null;
         self.updateBuildingPlacement(selected_building, building_rotated, hovered_tile, rl.isMouseButtonPressed(.left));
         self.selection.update(
             self,
@@ -183,7 +183,7 @@ pub const Map = struct {
             camera_ptr.rl_camera,
             blocked_recs,
             mouse_blocked,
-            active and selected_building == null,
+            active and selected_building == null and !player_selected,
             rl.isMouseButtonPressed(.left),
             rl.isMouseButtonDown(.left),
         );
