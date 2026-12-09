@@ -5,20 +5,19 @@ const sliceToSentinel = @import("utils.zig").sliceToSentinel;
 
 pub const Draw = struct {
     pub fn assetImageTexture(
-        texture: ?rl.Texture2D,
+        tex: ?rl.Texture2D,
         asset_name: AssetData,
         dest_rec: rl.Rectangle,
         opts: struct { src_rec: ?rl.Rectangle = null, origin: rl.Vector2 = .zero(), rotation: f32 = 0.0, tint: rl.Color = .white },
     ) void {
-        if (texture) |tex| {
+        if (tex) |_tex| {
             const asset_data = asset_name.toImageData();
             if (asset_data) |data| {
                 const tint = opts.tint;
                 const origin = opts.origin;
                 const rotation = opts.rotation;
                 const src_rec = rl.Rectangle.init(0, 0, @as(f32, @floatFromInt(data.width)), @as(f32, @floatFromInt(data.height)));
-                rl.drawTexturePro(tex, src_rec, dest_rec, origin, rotation, tint);
-                return;
+                rl.drawTexturePro(_tex, src_rec, dest_rec, origin, rotation, tint);
             } else std.debug.print("Failed to get asset data\n", .{});
         }
     }
@@ -58,6 +57,19 @@ pub const Draw = struct {
             const pos_y = @as(i32, @intFromFloat(pos_ptr.*.y));
             const font_size = @as(i32, @intCast(opts.font_size));
             rl.drawText(content_sentinel, pos_x, pos_y, font_size, tint);
+        }
+    }
+    pub fn texture(
+        tex: ?rl.Texture2D,
+        dest_rec: rl.Rectangle,
+        src_rec: rl.Rectangle,
+        opts: struct { origin: rl.Vector2 = .zero(), rotation: f32 = 0.0, tint: rl.Color = .white },
+    ) void {
+        if (tex) |_tex| {
+            const tint = opts.tint;
+            const origin = opts.origin;
+            const rotation = opts.rotation;
+            rl.drawTexturePro(_tex, src_rec, dest_rec, origin, rotation, tint);
         }
     }
 

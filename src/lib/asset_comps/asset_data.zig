@@ -51,7 +51,7 @@ pub const AssetData = enum {
         } else return null;
     }
 
-    pub fn toSpriteData(self: AssetData) ?[]const u8 {
+    pub fn toSpriteData(self: AssetData) ?SpriteData {
         const asset_data = self.toAsset();
         if (asset_data) |slice| {
             return switch (self) {

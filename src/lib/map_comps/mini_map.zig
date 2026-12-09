@@ -92,8 +92,7 @@ pub const MiniMap = struct {
                 std.math.clamp(pos.x, self.map_rec.x, self.map_rec.x + self.map_rec.width),
                 std.math.clamp(pos.y, self.map_rec.y, self.map_rec.y + self.map_rec.height),
             );
-            camera.movement.mouse_pan_active = false;
-            camera.setMovementTarget(rl.getScreenToWorld2D(clamped_pos, self.rl_camera));
+            camera.recenter(rl.getScreenToWorld2D(clamped_pos, self.rl_camera));
             if (!rl.isMouseButtonDown(.left)) self.dragging = false;
         }
     }

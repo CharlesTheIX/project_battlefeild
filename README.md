@@ -41,13 +41,15 @@ I/O handles, output writer, environment map, and shutdown flag.
 - **`Player`** (`src/lib/player_comps/player.zig`) is a one-tile footprint
   spawned at `init_tile_focus`. Its position and destination are stored in tile
   coordinates, so drawing and movement follow the map's projection.
+- **`Sprite`** (`src/lib/sprite.zig`) is drawn on a tile next to the initial
+  focus, with its bottom center anchored to the tile center.
 - **`MiniMap`** (`src/lib/map_comps/mini_map.zig`) displays the entire map in
   an aspect-preserving 240x180 panel at the bottom right by default. Its `size`,
   `pad`, and `placement` fields configure the panel (Left also anchors at the
   bottom). The orange camera quadrilateral tracks movement, zoom, and rotation.
-  Left-click the map preview to recenter the camera, or hold and drag to move
-  it continuously. Drags are clamped to the preview's edges; padding cannot
-  start a drag.
+  Left-click the map preview to smoothly recenter the camera, or hold and drag
+  to move it continuously. Drags are clamped to the preview's edges; padding
+  cannot start a drag.
   It uses the current `Map` renderer and recalculates its layout every update,
   so resizing and `Map.load` changes need no separate minimap reload or resources.
   `Map.load` applies the loaded dimensions, initial focus, and map type; call
@@ -84,8 +86,8 @@ I/O handles, output writer, environment map, and shutdown flag.
   grid. This camera shift moves the grid away from its untransformed screen-edge
   alignment. Resizing keeps the current camera position centered without moving
   the world geometry.
-- Camera state defaults to **Free**. **Fixed** returns from camera update
-  immediately, so it does not process zoom, movement, or rotation.
+- Camera state defaults to **Free**. **Fixed** does not process zoom, movement,
+  or rotation inputs, but still interpolates minimap recentering.
 - Rotation is updated only in **Free** state when `snap_to_map` is `false`.
   In **Follow**, rotation is not updated.
 - With `snap_to_map` enabled in **Free** or **Follow**, the center of the
@@ -100,9 +102,12 @@ I/O handles, output writer, environment map, and shutdown flag.
   enabled.
 - **Follow** zooms and interpolates toward the optional target. The current app
   passes no target, leaving Follow without an externally supplied destination.
+  A minimap recenter takes precedence until it completes, then following resumes.
 - Middle mouse pans; WASD or arrow keys move the camera; Shift makes keyboard
   movement faster and changes horizontal wheel input to zoom. Alt plus wheel
-  rotates. Brackets rotate and `=` / `-` adjust zoom. Zoom is clamped to 1–10.
+  rotates. Brackets rotate and `=` / `-` adjust zoom. Mouse and keyboard
+  camera movement, rotation, and zoom interpolate smoothly; zoom is clamped
+  to 1–10.
 - Left-click the green player to select it (yellow); left-click elsewhere on
   the map to deselect it. A pending right-click destination continues updating
   until reached, even while unselected; new movement commands require selection.
