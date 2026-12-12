@@ -8,6 +8,7 @@ const Sprite = @import("lib/sprite/root.zig").Sprite;
 const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
+const drawSpriteDetails = @import("lib/sprite/root.zig")._dev.drawSpriteDetails;
 
 pub const TestApp = struct {
     camera: Camera,
@@ -31,39 +32,13 @@ pub const TestApp = struct {
         rl.beginDrawing();
         rl.clearBackground(.white);
         const screen_dims = getScreenDimensions();
-        self.drawSpriteDetails(&pos);
+        drawSpriteDetails(&self.sprite, &pos, self.ctx_ptr.*.allocator, .{ .font = self.font });
         rl.beginMode2D(self.camera.rl_camera);
         Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
         self.sprite.draw();
         rl.endMode2D();
+        Draw.circle(screen_dims.scale(0.5), 2.0, rl.Color.red, .{});
         rl.endDrawing();
-    }
-
-    fn drawSpriteDetails(self: *TestApp, pos_ptr: *rl.Vector2) void {
-        const font_size: u8 = 16;
-        const font = self.font;
-        const color = rl.Color.black.alpha(0.7);
-        const allocator = self.ctx_ptr.allocator;
-        const font_size_f32 = @as(f32, @floatFromInt(font_size));
-        const label = std.fmt.allocPrint(allocator, "{s}", .{"Sprite Details"}) catch "Sprite Details";
-        Draw.text(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
-        allocator.free(label);
-        pos_ptr.*.y += font_size_f32;
-        const state_text = std.fmt.allocPrint(allocator, "-- State: {s}", .{self.sprite.state.toSlice()}) catch "-- State: Unknown";
-        Draw.text(allocator, font, state_text, pos_ptr, .{ .font_size = font_size, .color = color });
-        allocator.free(state_text);
-        pos_ptr.*.y += font_size_f32;
-        const direction_text = std.fmt.allocPrint(allocator, "-- Direction: {s}", .{self.sprite.direction.toSlice()}) catch "-- Direction: Unknown";
-        Draw.text(allocator, font, direction_text, pos_ptr, .{ .font_size = font_size, .color = color });
-        allocator.free(direction_text);
-        pos_ptr.*.y += font_size_f32;
-        const frame_text = std.fmt.allocPrint(allocator, "-- Frame: {d}", .{self.sprite.current_frame}) catch "-- Frame: Unknown";
-        Draw.text(allocator, font, frame_text, pos_ptr, .{ .font_size = font_size, .color = color });
-        allocator.free(frame_text);
-        pos_ptr.*.y += font_size_f32;
-        const position_text = std.fmt.allocPrint(allocator, "-- Position: ({d}, {d})", .{ self.sprite.pos.x, self.sprite.pos.y }) catch "-- Position: Unknown";
-        Draw.text(allocator, font, position_text, pos_ptr, .{ .font_size = font_size, .color = color });
-        allocator.free(position_text);
     }
 
     pub fn init(ctx_ptr: *AppCtx) TestApp {
@@ -85,14 +60,18 @@ pub const TestApp = struct {
         rl.maximizeWindow();
         rl.initAudioDevice();
         self.sprite.load("snorelax");
-        self.camera.resize(getScreenDimensions().scale(0.5));
-        self.camera.setMovementTarget(getScreenDimensions().scale(0.5));
         self.camera.state = .Follow;
+        self.camera.resize(self.sprite.pos);
+        self.camera.setMovementTarget(self.sprite.pos);
         self.font = getCustomFont(self.ctx_ptr.allocator, .{});
     }
 
     pub fn run(self: *TestApp) void {
         while (!rl.windowShouldClose() and !self.ctx_ptr.shutdown) {
+            if (rl.isWindowResized()) {
+                self.camera.resize(self.sprite.pos);
+                self.camera.setMovementTarget(self.sprite.pos);
+            }
             self.update();
             self.draw();
         }

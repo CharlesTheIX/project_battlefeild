@@ -100,7 +100,6 @@ pub const Sprite = struct {
                 const dest_rec = rl.Rectangle.init(pos.x, pos.y, src_rec.width, src_rec.height);
                 Draw.texture(tex, dest_rec, src_rec, .{});
                 Draw.rectangle(dest_rec, .{ .color = rl.Color.red.alpha(0.5) });
-                Draw.circle(getScreenDimensions().scale(0.5), 1.0, rl.Color.blue.alpha(0.5), .{});
             }
         }
     }

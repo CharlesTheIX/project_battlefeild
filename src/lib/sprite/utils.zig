@@ -77,7 +77,7 @@ pub fn getSpriteSpritesheetOffset(sprite_ptr: *Sprite) ?rl.Vector2 {
     } else return null;
 }
 
-pub fn getSpriteStateData(sprite_ptr: *Sprite) ?SpriteStateData {
+fn getSpriteStateData(sprite_ptr: *Sprite) ?SpriteStateData {
     if (sprite_ptr.*.sprite_data) |state_data| {
         return switch (sprite_ptr.*.state) {
             .Run => state_data.run,
