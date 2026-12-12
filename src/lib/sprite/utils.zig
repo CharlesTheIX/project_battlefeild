@@ -1,78 +1,12 @@
 const rl = @import("raylib");
 const Sprite = @import("root.zig").Sprite;
-const SpriteState = @import("lib/sprite_state.zig").SpriteState;
 const SpriteDirection = @import("lib/sprite_direction.zig").SpriteDirection;
 const SpriteStateData = @import("lib/sprite_state_data.zig").SpriteStateData;
-
-pub fn getSpriteStateData(sprite_ptr: *Sprite) ?SpriteStateData {
-    if (sprite_ptr.*.sprite_data) |state_data| {
-        return switch (sprite_ptr.*.state) {
-            .Run => state_data.run,
-            .Idle => state_data.idle,
-            .Walk => state_data.walk,
-            .Rest => state_data.rest,
-        };
-    } else return null;
-}
-
-pub fn getSpriteSpeed(sprite_ptr: *Sprite) ?f32 {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return state_data.speed;
-    } else return null;
-}
-
-pub fn getSpriteTimeout(sprite_ptr: *Sprite) ?f32 {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return state_data.timeout;
-    } else return null;
-}
-
-pub fn getSpriteFrameCount(sprite_ptr: *Sprite) ?u32 {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return state_data.frame_count;
-    } else return null;
-}
 
 pub fn getSpriteCycleCounts(sprite_ptr: *Sprite) ?[2]u8 {
     const sprite_state_data = getSpriteStateData(sprite_ptr);
     if (sprite_state_data) |state_data| {
         return state_data.cycle_counts;
-    } else return null;
-}
-
-pub fn getSpriteFrameDuration(sprite_ptr: *Sprite) ?f32 {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return state_data.frame_duration;
-    } else return null;
-}
-
-pub fn getSpriteRecData(sprite_ptr: *Sprite, rec: enum { Core, Upper, Lower, Hitbox }) ?rl.Rectangle {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return switch (rec) {
-            .Core => state_data.core,
-            .Upper => state_data.upper,
-            .Lower => state_data.lower,
-            .Hitbox => state_data.hitbox,
-        };
-    } else return null;
-}
-
-pub fn getSpriteFocusOffset(sprite_ptr: *Sprite) ?rl.Point {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return state_data.focus_offset;
-    } else return null;
-}
-
-pub fn getSpriteSpritesheetOffset(sprite_ptr: *Sprite) ?rl.Point {
-    const sprite_state_data = getSpriteStateData(sprite_ptr);
-    if (sprite_state_data) |state_data| {
-        return state_data.spritesheet_offset;
     } else return null;
 }
 
@@ -92,5 +26,71 @@ pub fn getSpriteDirectionOffset(sprite_ptr: *Sprite, direction: SpriteDirection)
             .DownLeft => multiplier = 7,
         }
         return frame_height * @as(f32, @floatFromInt(multiplier));
+    } else return null;
+}
+
+pub fn getSpriteFocusOffset(sprite_ptr: *Sprite) ?rl.Vector2 {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        return state_data.focus_offset;
+    } else return null;
+}
+
+pub fn getSpriteFrameCount(sprite_ptr: *Sprite) ?u8 {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        return state_data.frame_count;
+    } else return null;
+}
+
+pub fn getSpriteFrameDuration(sprite_ptr: *Sprite) ?f32 {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        return state_data.frame_duration;
+    } else return null;
+}
+
+pub fn getSpriteRecData(sprite_ptr: *Sprite, rec: enum { Core, Upper, Lower, Hitbox }) ?rl.Rectangle {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        const rec_data = state_data.rec_data;
+        return switch (rec) {
+            .Core => rec_data.core,
+            .Upper => rec_data.upper,
+            .Lower => rec_data.lower,
+            .Hitbox => rec_data.hitbox,
+        };
+    } else return null;
+}
+
+pub fn getSpriteSpeed(sprite_ptr: *Sprite) ?f32 {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        return state_data.speed;
+    } else return null;
+}
+
+pub fn getSpriteSpritesheetOffset(sprite_ptr: *Sprite) ?rl.Vector2 {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        return state_data.spritesheet_offset;
+    } else return null;
+}
+
+pub fn getSpriteStateData(sprite_ptr: *Sprite) ?SpriteStateData {
+    if (sprite_ptr.*.sprite_data) |state_data| {
+        return switch (sprite_ptr.*.state) {
+            .Run => state_data.run,
+            .Idle => state_data.idle,
+            .Walk => state_data.walk,
+            .Rest => state_data.rest,
+        };
+    } else return null;
+}
+
+pub fn getSpriteTimeout(sprite_ptr: *Sprite) ?f32 {
+    const sprite_state_data = getSpriteStateData(sprite_ptr);
+    if (sprite_state_data) |state_data| {
+        return state_data.timeout;
     } else return null;
 }

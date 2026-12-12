@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../lib/draw.zig").Draw;
-const Camera = @import("../lib/camera_comps/camera.zig").Camera;
+const Camera = @import("../lib/camera/root.zig").Camera;
 const sliceToSentinel = @import("../lib/utils.zig").sliceToSentinel;
 
 pub fn drawCameraScreen(allocator: std.mem.Allocator, pos_ptr: *rl.Vector2, camera_ptr: *Camera, font: ?rl.Font) void {

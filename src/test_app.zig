@@ -3,8 +3,8 @@ const rl = @import("raylib");
 const AppCtx = @import("root.zig").AppCtx;
 const Draw = @import("lib/draw.zig").Draw;
 const Timer = @import("lib/timer.zig").Timer;
+const Camera = @import("lib/camera/root.zig").Camera;
 const Sprite = @import("lib/sprite/root.zig").Sprite;
-const Camera = @import("lib/camera_comps/camera.zig").Camera;
 const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
@@ -33,7 +33,7 @@ pub const TestApp = struct {
         const screen_dims = getScreenDimensions();
         self.drawSpriteDetails(&pos);
         rl.beginMode2D(self.camera.rl_camera);
-        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 32, .orange);
+        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
         self.sprite.draw();
         rl.endMode2D();
         rl.endDrawing();

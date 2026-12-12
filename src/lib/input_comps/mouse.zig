@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
+const Camera = @import("../camera/root.zig").Camera;
 const MouseClick = @import("mouse_click.zig").MouseClick;
-const Camera = @import("../camera_comps/camera.zig").Camera;
 const MouseCursor = @import("mouse_cursor.zig").MouseCursor;
 
 pub const Mouse = struct {

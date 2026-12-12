@@ -1,16 +1,17 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("../map_comps/map.zig").Map;
-const CameraZoom = @import("camera_zoom.zig").CameraZoom;
-const CameraState = @import("camera_state.zig").CameraState;
-const CameraMovement = @import("camera_movement.zig").CameraMovement;
-const CameraRotation = @import("camera_rotation.zig").CameraRotation;
 const MouseClick = @import("../input_comps/mouse_click.zig").MouseClick;
 const KeyboardKey = @import("../input_comps/keyboard_key.zig").KeyboardKey;
 const invertScroll = @import("../utils.zig").invertScroll;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const rotateVector = @import("../utils.zig").rotateVector;
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
+
+pub const CameraZoom = @import("lib/camera_zoom.zig").CameraZoom;
+pub const CameraState = @import("lib/camera_state.zig").CameraState;
+pub const CameraMovement = @import("lib/camera_movement.zig").CameraMovement;
+pub const CameraRotation = @import("lib/camera_rotation.zig").CameraRotation;
 
 pub const Camera = struct {
     zoom: CameraZoom,

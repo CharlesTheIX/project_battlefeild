@@ -2,10 +2,9 @@ const std = @import("std");
 const rl = @import("raylib");
 const Dice = @import("lib/dice.zig").Dice;
 const _Dev = @import("_dev/root.zig").Dev;
-const Sprite = @import("lib/sprite.zig").Sprite;
 const Map = @import("lib/map_comps/map.zig").Map;
+const Camera = @import("lib/camera/root.zig").Camera;
 const Player = @import("lib/player_comps/player.zig").Player;
-const Camera = @import("lib/camera_comps/camera.zig").Camera;
 const MiniMap = @import("lib/map_comps/mini_map.zig").MiniMap;
 const MainHub = @import("lib/main_hub_comps/main_hub.zig").MainHub;
 const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
@@ -19,7 +18,6 @@ pub const App = struct {
     _dev: _Dev,
     map: Map,
     dice: Dice,
-    sprite: Sprite,
     camera: Camera,
     player: Player,
     ctx_ptr: *AppCtx,
@@ -32,7 +30,6 @@ pub const App = struct {
         self._dev.deinit();
         self.map.deinit();
         self.dice.deinit();
-        self.sprite.deinit();
         self.camera.deinit();
         self.main_hub.deinit();
         self.mini_map.deinit();
@@ -48,7 +45,6 @@ pub const App = struct {
         rl.beginMode2D(self.camera.rl_camera);
         self.map.draw();
         self.player.draw(&self.map);
-        self.sprite.draw(&self.map);
         self.map.drawBuildingPreview();
         rl.endMode2D();
         self.map.selection.draw(self.camera.rl_camera);
@@ -65,13 +61,11 @@ pub const App = struct {
         const main_hub = MainHub.init(ctx_ptr.*.allocator);
         const input_handler = InputHandler.init(ctx_ptr.*.allocator);
         const map = Map.init(ctx_ptr.*.allocator, .Map1);
-        const sprite = Sprite.init(&map);
         return App{
             .map = map,
             ._dev = _dev,
             .dice = dice,
             .camera = camera,
-            .sprite = sprite,
             .ctx_ptr = ctx_ptr,
             .main_hub = main_hub,
             .player = Player.init(&map),
@@ -91,7 +85,6 @@ pub const App = struct {
         rl.initWindow(1280, 720, "Project Battlefield");
         rl.setTargetFPS(60);
         rl.maximizeWindow();
-        self.sprite = Sprite.init(&self.map);
         self.main_hub.resize();
         rl.setExitKey(.null);
         rl.initAudioDevice();
@@ -120,8 +113,7 @@ pub const App = struct {
         const placing_building = self.main_hub.selected_building != null;
         self.main_hub.update(&self.input_handler, minimap_mouse_blocked);
         const mouse_blocked = self.main_hub.mouse_over or minimap_mouse_blocked;
-        const player_active = rl.isWindowFocused() and rl.isCursorOnScreen() and
-            self._dev.active_screen == null and !placing_building and self.main_hub.selected_building == null;
+        const player_active = rl.isWindowFocused() and rl.isCursorOnScreen() and self._dev.active_screen == null and !placing_building and self.main_hub.selected_building == null;
         const pointer_tile = self.map.worldToTile(self.input_handler.mouse.getMouseWorldPos(self.camera.rl_camera));
         self.player.update(&self.map, .{
             .direction = Player.keyboardDirection(&self.input_handler.keyboard),

@@ -6,13 +6,13 @@ pub fn build(b: *std.Build) void {
     const raylib_dep = b.dependency("raylib_zig", .{ .target = target, .optimize = optimize });
 
     const raylib_mod = raylib_dep.module("raylib");
-    const assets_mod = b.createModule(.{ .target = target, .root_source_file = b.path("assets.zig") });
+    const embedded_assets_mod = b.createModule(.{ .target = target, .root_source_file = b.path("embedded_files.zig") });
     const app_mod = b.addModule("project_battlefield", .{
         .target = target,
         .root_source_file = b.path("src/root.zig"),
         .imports = &.{
             .{ .name = "raylib", .module = raylib_mod },
-            .{ .name = "embedded_assets", .module = assets_mod },
+            .{ .name = "embedded_assets", .module = embedded_assets_mod },
         },
     });
 

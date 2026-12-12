@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const MapType = @import("../map_comps/map_type.zig").MapType;
+const MapType = @import("../../map_comps/map_type.zig").MapType;
 
 pub const MapData = struct {
     tile_count_x: u32 = 0,

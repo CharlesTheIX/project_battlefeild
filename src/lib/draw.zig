@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const AssetData = @import("asset_comps/asset_data.zig").AssetData;
+const AssetData = @import("assets/root.zig").AssetData;
 const sliceToSentinel = @import("utils.zig").sliceToSentinel;
 
 pub const Draw = struct {
