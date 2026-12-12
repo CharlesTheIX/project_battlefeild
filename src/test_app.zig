@@ -9,6 +9,8 @@ const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
 const drawSpriteDetails = @import("lib/sprite/root.zig")._dev.drawSpriteDetails;
+const drawAssetDataDetails = @import("lib/assets/root.zig")._dev.drawAssetDataDetails;
+const drawAssetImageDetails = @import("lib/assets/root.zig")._dev.drawAssetImageDetails;
 
 pub const TestApp = struct {
     camera: Camera,
@@ -29,14 +31,23 @@ pub const TestApp = struct {
 
     fn draw(self: *TestApp) void {
         var pos = rl.Vector2.init(16, 16);
+        const allocator = self.ctx_ptr.*.allocator;
         rl.beginDrawing();
         rl.clearBackground(.white);
+
+        drawSpriteDetails(&self.sprite, &pos, allocator, .{ .font = self.font });
+        pos.y = 16;
+        pos.x += 400;
+        drawAssetDataDetails(&pos, allocator, .{ .font = self.font });
+        pos.y += 16;
+        drawAssetImageDetails(&pos, allocator, .{ .font = self.font });
+
         const screen_dims = getScreenDimensions();
-        drawSpriteDetails(&self.sprite, &pos, self.ctx_ptr.*.allocator, .{ .font = self.font });
         rl.beginMode2D(self.camera.rl_camera);
-        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
+        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .maroon);
         self.sprite.draw();
         rl.endMode2D();
+        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
         Draw.circle(screen_dims.scale(0.5), 2.0, rl.Color.red, .{});
         rl.endDrawing();
     }

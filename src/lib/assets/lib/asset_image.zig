@@ -12,6 +12,10 @@ pub const AssetImage = enum {
     Smeargle,
     Squirtle,
 
+    pub fn arr() []const AssetImage {
+        return &[_]AssetImage{ .Map1, .Gengar, .Pikachu, .Snorelax, .Smeargle, .Squirtle };
+    }
+
     pub fn fromSlice(slice: []const u8) ?AssetImage {
         // Maps
         if (std.mem.eql(u8, slice, "map_1")) return .Map1;
@@ -47,6 +51,20 @@ pub const AssetImage = enum {
                 return null;
             };
         } else return null;
+    }
+
+    pub fn toSlice(self: AssetImage) []const u8 {
+        return switch (self) {
+            .Invalid => "invalid",
+            // Maps
+            .Map1 => "map_1",
+            // Sprites
+            .Gengar => "gengar",
+            .Pikachu => "pikachu",
+            .Snorelax => "snorelax",
+            .Smeargle => "smeargle",
+            .Squirtle => "squirtle",
+        };
     }
 
     pub fn toTexture(self: AssetImage) ?rl.Texture2D {

@@ -21,9 +21,9 @@ pub const Sprite = struct {
     current_frame: u8 = 0,
     frame_elapsed: f32 = 0,
     pos: rl.Vector2 = .zero(),
+    state: SpriteState = .Idle,
     texture: ?rl.Texture = null,
     sprite_data: ?SpriteData = null,
-    state: SpriteState = .Idle,
     direction: SpriteDirection = .Down,
     movement_type: SpriteMovementType = .FreeEightFrame,
 
