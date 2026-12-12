@@ -22,7 +22,23 @@ pub const Draw = struct {
         }
     }
 
-    pub fn line(p1_ptr: *rl.Vector2, p2_ptr: *rl.Vector2, color: rl.Color, opts: struct { thickness: f32 = 0 }) void {
+    pub fn grid(area: rl.Rectangle, tile_size: f32, color: rl.Color) void {
+        var x = area.x;
+        while (x <= area.x + area.width) : (x += tile_size) {
+            rl.drawLineV(rl.Vector2.init(x, area.y), rl.Vector2.init(x, area.y + area.height), color);
+        }
+        var y = area.y;
+        while (y <= area.y + area.height) : (y += tile_size) {
+            rl.drawLineV(rl.Vector2.init(area.x, y), rl.Vector2.init(area.x + area.width, y), color);
+        }
+    }
+
+    pub fn line(
+        p1_ptr: *rl.Vector2,
+        p2_ptr: *rl.Vector2,
+        color: rl.Color,
+        opts: struct { thickness: f32 = 0 },
+    ) void {
         if (opts.thickness <= 0) {
             rl.drawLineV(p1_ptr.*, p2_ptr.*, color);
         } else rl.drawLineEx(p1_ptr.*, p2_ptr.*, opts.thickness, color);
@@ -73,7 +89,12 @@ pub const Draw = struct {
         }
     }
 
-    pub fn triangle(p1_ptr: *rl.Vector2, p2_ptr: *rl.Vector2, p3_ptr: *rl.Vector2, color: rl.Color) void {
+    pub fn triangle(
+        p1_ptr: *rl.Vector2,
+        p2_ptr: *rl.Vector2,
+        p3_ptr: *rl.Vector2,
+        color: rl.Color,
+    ) void {
         rl.drawTriangle(p1_ptr.*, p2_ptr.*, p3_ptr.*, color);
     }
 };

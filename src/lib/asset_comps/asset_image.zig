@@ -6,13 +6,21 @@ pub const AssetImage = enum {
     // Maps
     Map1,
     // Sprites
-    Sprite1,
+    Gengar,
+    Pikachu,
+    Snorelax,
+    Smeargle,
+    Squirtle,
 
     pub fn fromSlice(slice: []const u8) ?AssetImage {
         // Maps
         if (std.mem.eql(u8, slice, "map_1")) return .Map1;
         // Sprites
-        if (std.mem.eql(u8, slice, "sprite_1")) return .Sprite1;
+        if (std.mem.eql(u8, slice, "gengar")) return .Gengar;
+        if (std.mem.eql(u8, slice, "pikachu")) return .Pikachu;
+        if (std.mem.eql(u8, slice, "snorelax")) return .Snorelax;
+        if (std.mem.eql(u8, slice, "smeargle")) return .Smeargle;
+        if (std.mem.eql(u8, slice, "squirtle")) return .Squirtle;
         return .Invalid;
     }
 
@@ -23,7 +31,11 @@ pub const AssetImage = enum {
             // Maps
             .Map1 => embedded_assets.map_1_png,
             // Sprites
-            .Sprite1 => embedded_assets.sprite_1_png,
+            .Gengar => embedded_assets.gengar_png,
+            .Pikachu => embedded_assets.pikachu_png,
+            .Snorelax => embedded_assets.snorelax_png,
+            .Smeargle => embedded_assets.smeargle_png,
+            .Squirtle => embedded_assets.squirtle_png,
         };
     }
 

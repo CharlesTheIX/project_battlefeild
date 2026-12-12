@@ -18,8 +18,8 @@ pub const Camera = struct {
     rotation: CameraRotation,
     movement: CameraMovement,
     snap_to_map: bool = true,
-    recenter_active: bool = false,
     state: CameraState = .Free,
+    recenter_active: bool = false,
 
     pub fn deinit(self: *Camera) void {
         _ = self;

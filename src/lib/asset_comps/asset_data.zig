@@ -9,24 +9,36 @@ pub const AssetData = enum {
     // Maps
     Map1,
     // Sprites
-    Sprite1,
+    Gengar,
+    Pikachu,
+    Snorelax,
+    Smeargle,
+    Squirtle,
 
-    pub fn fromSlice(slice: []const u8) ?AssetImage {
+    pub fn fromSlice(slice: []const u8) ?AssetData {
         // Maps
         if (std.mem.eql(u8, slice, "map_1")) return .Map1;
         // Sprites
-        if (std.mem.eql(u8, slice, "sprite_1")) return .Sprite1;
+        if (std.mem.eql(u8, slice, "gengar")) return .Gengar;
+        if (std.mem.eql(u8, slice, "pikachu")) return .Pikachu;
+        if (std.mem.eql(u8, slice, "snorelax")) return .Snorelax;
+        if (std.mem.eql(u8, slice, "smeargle")) return .Smeargle;
+        if (std.mem.eql(u8, slice, "squirtle")) return .Squirtle;
         return .Invalid;
     }
 
     pub fn toAsset(self: AssetData) ?[]const u8 {
         const embedded_assets = @import("embedded_assets");
         return switch (self) {
+            .Invalid => null,
             // Maps
             .Map1 => embedded_assets.map_1_data,
             // Sprites
-            .Sprite1 => embedded_assets.sprite_1_data,
-            .Invalid => null,
+            .Gengar => embedded_assets.gengar_data,
+            .Pikachu => embedded_assets.pikachu_data,
+            .Snorelax => embedded_assets.snorelax_data,
+            .Smeargle => embedded_assets.smeargle_data,
+            .Squirtle => embedded_assets.squirtle_data,
         };
     }
 
@@ -55,7 +67,11 @@ pub const AssetData = enum {
         const asset_data = self.toAsset();
         if (asset_data) |slice| {
             return switch (self) {
-                .Sprite1 => SpriteData.extractFromDataSlice(slice),
+                .Gengar => SpriteData.extractFromDataSlice(slice),
+                .Pikachu => SpriteData.extractFromDataSlice(slice),
+                .Snorelax => SpriteData.extractFromDataSlice(slice),
+                .Smeargle => SpriteData.extractFromDataSlice(slice),
+                .Squirtle => SpriteData.extractFromDataSlice(slice),
                 else => null,
             };
         } else return null;
