@@ -1,7 +1,7 @@
 const std = @import("std");
 const MapData = @import("map_data.zig").MapData;
 const AssetImage = @import("asset_image.zig").AssetImage;
-const SpriteData = @import("sprite_data.zig").SpriteData;
+const SpriteData = @import("../sprite/root.zig").SpriteData;
 const MapImageData = @import("map_image_data.zig").MapImageData;
 
 pub const AssetData = enum {

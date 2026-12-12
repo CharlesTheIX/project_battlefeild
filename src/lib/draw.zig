@@ -22,6 +22,17 @@ pub const Draw = struct {
         }
     }
 
+    pub fn circle(
+        centre: rl.Vector2,
+        radius: f32,
+        color: rl.Color,
+        opts: struct { thickness: f32 = 0 },
+    ) void {
+        if (opts.thickness <= 0) {
+            rl.drawCircleV(centre, radius, color);
+        } else rl.drawCircleLinesV(centre, radius, color);
+    }
+
     pub fn grid(area: rl.Rectangle, tile_size: f32, color: rl.Color) void {
         var x = area.x;
         while (x <= area.x + area.width) : (x += tile_size) {

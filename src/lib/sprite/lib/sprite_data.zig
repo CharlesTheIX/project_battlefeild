@@ -1,34 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-
-const SpriteRecData = struct {
-    core: ?rl.Rectangle = null,
-    upper: ?rl.Rectangle = null,
-    lower: ?rl.Rectangle = null,
-    hitbox: ?rl.Rectangle = null,
-};
-
-const SpriteDirectionOffsets = struct {
-    up: ?rl.Vector2 = null,
-    down: ?rl.Vector2 = null,
-    left: ?rl.Vector2 = null,
-    right: ?rl.Vector2 = null,
-    up_left: ?rl.Vector2 = null,
-    up_right: ?rl.Vector2 = null,
-    down_left: ?rl.Vector2 = null,
-    down_right: ?rl.Vector2 = null,
-};
-
-pub const SpriteStateData = struct {
-    speed: ?f32 = null,
-    timeout: ?f32 = null,
-    frame_count: ?u8 = null,
-    cycle_counts: ?[2]u8 = null,
-    frame_duration: ?f32 = null,
-    rec_data: SpriteRecData = .{},
-    spritesheet_offset: ?rl.Vector2 = null,
-    direction_offsets: SpriteDirectionOffsets = .{},
-};
+const SpriteStateData = @import("sprite_state_data.zig").SpriteStateData;
 
 pub const SpriteData = struct {
     run: SpriteStateData = .{},
@@ -70,6 +42,12 @@ pub const SpriteData = struct {
             const y = offset_it.next() orelse return;
             sprite_data_ptr.*.idle.spritesheet_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
         }
+        if (std.mem.eql(u8, key, "idle_focus_offset")) {
+            var offset_it = std.mem.splitSequence(u8, value, ",");
+            const x = offset_it.next() orelse return;
+            const y = offset_it.next() orelse return;
+            sprite_data_ptr.*.idle.focus_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
+        }
         if (std.mem.eql(u8, key, "idle_rec_core")) {
             var rect_it = std.mem.splitSequence(u8, value, ",");
             const x = rect_it.next() orelse return;
@@ -102,54 +80,6 @@ pub const SpriteData = struct {
             const h = rect_it.next() orelse return;
             sprite_data_ptr.*.idle.rec_data.hitbox = rl.Rectangle.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return, std.fmt.parseFloat(f32, w) catch return, std.fmt.parseFloat(f32, h) catch return);
         }
-        if (std.mem.eql(u8, key, "idle_direction_offset_down")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.down = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_down_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.down_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_up_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.up_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_up")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.up = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_up_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.up_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "idle_direction_offset_down_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.idle.direction_offsets.down_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
     }
 
     fn extractRestData(sprite_data_ptr: *SpriteData, key: []const u8, value: []const u8) void {
@@ -168,6 +98,12 @@ pub const SpriteData = struct {
             const x = offset_it.next() orelse return;
             const y = offset_it.next() orelse return;
             sprite_data_ptr.*.rest.spritesheet_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
+        }
+        if (std.mem.eql(u8, key, "rest_focus_offset")) {
+            var offset_it = std.mem.splitSequence(u8, value, ",");
+            const x = offset_it.next() orelse return;
+            const y = offset_it.next() orelse return;
+            sprite_data_ptr.*.rest.focus_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
         }
         if (std.mem.eql(u8, key, "rest_rec_core")) {
             var rect_it = std.mem.splitSequence(u8, value, ",");
@@ -201,54 +137,6 @@ pub const SpriteData = struct {
             const h = rect_it.next() orelse return;
             sprite_data_ptr.*.rest.rec_data.hitbox = rl.Rectangle.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return, std.fmt.parseFloat(f32, w) catch return, std.fmt.parseFloat(f32, h) catch return);
         }
-        if (std.mem.eql(u8, key, "rest_direction_offset_down")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.down = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_down_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.down_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_up_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.up_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_up")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.up = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_up_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.up_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "rest_direction_offset_down_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.rest.direction_offsets.down_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
     }
 
     fn extractRunData(sprite_data_ptr: *SpriteData, key: []const u8, value: []const u8) void {
@@ -267,6 +155,12 @@ pub const SpriteData = struct {
             const x = offset_it.next() orelse return;
             const y = offset_it.next() orelse return;
             sprite_data_ptr.*.run.spritesheet_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
+        }
+        if (std.mem.eql(u8, key, "run_focus_offset")) {
+            var offset_it = std.mem.splitSequence(u8, value, ",");
+            const x = offset_it.next() orelse return;
+            const y = offset_it.next() orelse return;
+            sprite_data_ptr.*.run.focus_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
         }
         if (std.mem.eql(u8, key, "run_rec_core")) {
             var rect_it = std.mem.splitSequence(u8, value, ",");
@@ -300,54 +194,6 @@ pub const SpriteData = struct {
             const h = rect_it.next() orelse return;
             sprite_data_ptr.*.run.rec_data.hitbox = rl.Rectangle.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return, std.fmt.parseFloat(f32, w) catch return, std.fmt.parseFloat(f32, h) catch return);
         }
-        if (std.mem.eql(u8, key, "run_direction_offset_down")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.down = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_down_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.down_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_up_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.up_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_up")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.up = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_up_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.up_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "run_direction_offset_down_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.run.direction_offsets.down_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
     }
 
     fn extractWalkData(sprite_data_ptr: *SpriteData, key: []const u8, value: []const u8) void {
@@ -366,6 +212,12 @@ pub const SpriteData = struct {
             const x = offset_it.next() orelse return;
             const y = offset_it.next() orelse return;
             sprite_data_ptr.*.walk.spritesheet_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
+        }
+        if (std.mem.eql(u8, key, "walk_focus_offset")) {
+            var offset_it = std.mem.splitSequence(u8, value, ",");
+            const x = offset_it.next() orelse return;
+            const y = offset_it.next() orelse return;
+            sprite_data_ptr.*.walk.focus_offset = rl.Vector2.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return);
         }
         if (std.mem.eql(u8, key, "walk_rec_core")) {
             var rect_it = std.mem.splitSequence(u8, value, ",");
@@ -398,54 +250,6 @@ pub const SpriteData = struct {
             const w = rect_it.next() orelse return;
             const h = rect_it.next() orelse return;
             sprite_data_ptr.*.walk.rec_data.hitbox = rl.Rectangle.init(std.fmt.parseFloat(f32, x) catch return, std.fmt.parseFloat(f32, y) catch return, std.fmt.parseFloat(f32, w) catch return, std.fmt.parseFloat(f32, h) catch return);
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_down")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.down = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_down_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.down_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_up_right")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.up_right = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_up")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.up = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_up_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.up_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
-        }
-        if (std.mem.eql(u8, key, "walk_direction_offset_down_left")) {
-            var offset_it = std.mem.splitSequence(u8, value, ",");
-            const x = offset_it.next() orelse return;
-            const y = offset_it.next() orelse return;
-            sprite_data_ptr.*.walk.direction_offsets.down_left = rl.Vector2{ .x = std.fmt.parseFloat(f32, x) catch return, .y = std.fmt.parseFloat(f32, y) catch return };
         }
     }
 };
