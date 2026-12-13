@@ -7,8 +7,8 @@ const AssetImage = @import("../assets/root.zig").AssetImage;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
 
-pub const utils = @import("utils.zig");
 pub const _dev = @import("_dev.zig"); // DEV ONLY
+pub const utils = @import("utils.zig");
 pub const SpriteData = @import("lib/sprite_data.zig").SpriteData;
 pub const SpriteState = @import("lib/sprite_state.zig").SpriteState;
 pub const SpriteRecData = @import("lib/sprite_rec_data.zig").SpriteRecData;
@@ -110,8 +110,8 @@ pub const Sprite = struct {
 
     pub fn load(self: *Sprite, sprite_name: []const u8) void {
         if (self.texture) |tex| rl.unloadTexture(tex);
-        const asset_data = AssetData.fromSlice(sprite_name) orelse @panic("Invalid asset data");
-        const asset_image = AssetImage.fromSlice(sprite_name) orelse @panic("Invalid asset image");
+        const asset_data = AssetData.fromSlice(sprite_name);
+        const asset_image = AssetImage.fromSlice(sprite_name);
         self.sprite_name = sprite_name;
         const texture = asset_image.toTexture();
         const sprite_data = asset_data.toSpriteData();

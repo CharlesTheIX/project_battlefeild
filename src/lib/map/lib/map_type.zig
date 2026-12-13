@@ -12,9 +12,9 @@ pub const MapType = enum {
     pub fn toSlice(self: MapType, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
         const c = opts.case;
         return switch (self) {
+            .Invalid => if (c == .Upper) "Invalid" else "invalid",
             .Isometric => if (c == .Upper) "Isometric" else "isometric",
             .Orthographic => if (c == .Upper) "Orthographic" else "orthographic",
-            .Invalid => if (c == .Upper) "Invalid" else "invalid",
         };
     }
 };

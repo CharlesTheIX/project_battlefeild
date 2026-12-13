@@ -2,25 +2,35 @@ const std = @import("std");
 const rl = @import("raylib");
 const AppCtx = @import("root.zig").AppCtx;
 const Draw = @import("lib/draw.zig").Draw;
+const Map = @import("lib/map/root.zig").Map;
 const Timer = @import("lib/timer.zig").Timer;
+const MiniMap = @import("lib/map/root.zig").MiniMap;
 const Camera = @import("lib/camera/root.zig").Camera;
 const Sprite = @import("lib/sprite/root.zig").Sprite;
 const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
+const drawMapDetails = @import("lib/map/root.zig")._dev.drawMapDetails;
+const drawMiniMapDetails = @import("lib/map/root.zig")._dev.drawMiniMapDetails;
+const drawCameraDetails = @import("lib/camera/root.zig")._dev.drawCameraDetails;
 const drawSpriteDetails = @import("lib/sprite/root.zig")._dev.drawSpriteDetails;
 const drawAssetDataDetails = @import("lib/assets/root.zig")._dev.drawAssetDataDetails;
+const drawMapBuildingDetails = @import("lib/map/root.zig")._dev.drawMapBuildingDetails;
 const drawAssetImageDetails = @import("lib/assets/root.zig")._dev.drawAssetImageDetails;
 
 pub const TestApp = struct {
+    map: Map,
     camera: Camera,
     sprite: Sprite,
     ctx_ptr: *AppCtx,
+    mini_map: MiniMap,
     font: ?rl.Font = null,
     input_handler: InputHandler,
     input_timer: Timer = .init(0.1),
 
     pub fn deinit(self: *TestApp) void {
+        self.mini_map.deinit();
+        self.map.deinit();
         self.sprite.deinit();
         self.camera.deinit();
         self.input_handler.deinit();
@@ -30,36 +40,56 @@ pub const TestApp = struct {
     }
 
     fn draw(self: *TestApp) void {
-        var pos = rl.Vector2.init(16, 16);
-        const allocator = self.ctx_ptr.*.allocator;
         rl.beginDrawing();
         rl.clearBackground(.white);
+        const screen_dims = getScreenDimensions();
 
+        rl.beginMode2D(self.camera.rl_camera);
+        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .maroon);
+        self.sprite.draw();
+        rl.endMode2D();
+
+        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
+        Draw.circle(screen_dims.scale(0.5), 2.0, rl.Color.red, .{});
+        self.drawDev();
+        rl.endDrawing();
+    }
+
+    fn drawDev(self: *TestApp) void {
+        var pos = rl.Vector2.init(16, 16);
+        const allocator = self.ctx_ptr.*.allocator;
         drawSpriteDetails(&self.sprite, &pos, allocator, .{ .font = self.font });
         pos.y = 16;
         pos.x += 400;
         drawAssetDataDetails(&pos, allocator, .{ .font = self.font });
         pos.y += 16;
         drawAssetImageDetails(&pos, allocator, .{ .font = self.font });
-
-        const screen_dims = getScreenDimensions();
-        rl.beginMode2D(self.camera.rl_camera);
-        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .maroon);
-        self.sprite.draw();
-        rl.endMode2D();
-        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
-        Draw.circle(screen_dims.scale(0.5), 2.0, rl.Color.red, .{});
-        rl.endDrawing();
+        pos.y = 16;
+        pos.x += 400;
+        drawCameraDetails(&self.camera, &pos, allocator, .{ .font = self.font });
+        pos.y = 16;
+        pos.x += 400;
+        drawMapDetails(&self.map, &pos, allocator, .{ .font = self.font });
+        pos.y = 16;
+        pos.x += 400;
+        drawMapBuildingDetails(&self.map, &pos, allocator, .{ .font = self.font });
+        pos.y = 16;
+        pos.x += 400;
+        drawMiniMapDetails(&self.mini_map, &pos, allocator, .{ .font = self.font });
     }
 
     pub fn init(ctx_ptr: *AppCtx) TestApp {
         const sprite = Sprite.init();
         const camera = Camera.init(getScreenDimensions().scale(0.5));
         const input_handler = InputHandler.init(ctx_ptr.*.allocator);
+        const map = Map.init(ctx_ptr.*.allocator, "map_1");
+        const mini_map = MiniMap.init();
         return TestApp{
+            .map = map,
             .camera = camera,
             .sprite = sprite,
             .ctx_ptr = ctx_ptr,
+            .mini_map = mini_map,
             .input_handler = input_handler,
         };
     }

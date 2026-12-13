@@ -1,8 +1,8 @@
 const std = @import("std");
-const MapData = @import("map_data.zig").MapData;
+const MapData = @import("../../map/root.zig").MapData;
 const AssetImage = @import("asset_image.zig").AssetImage;
 const SpriteData = @import("../../sprite/root.zig").SpriteData;
-const MapImageData = @import("map_image_data.zig").MapImageData;
+const MapImageData = @import("../../map/root.zig").MapImageData;
 
 pub const AssetData = enum {
     Invalid,
@@ -19,7 +19,7 @@ pub const AssetData = enum {
         return &[_]AssetData{ .Map1, .Gengar, .Pikachu, .Snorelax, .Smeargle, .Squirtle };
     }
 
-    pub fn fromSlice(slice: []const u8) ?AssetData {
+    pub fn fromSlice(slice: []const u8) AssetData {
         // Maps
         if (std.mem.eql(u8, slice, "map_1")) return .Map1;
         // Sprites
@@ -67,17 +67,18 @@ pub const AssetData = enum {
         } else return null;
     }
 
-    pub fn toSlice(self: AssetData) []const u8 {
+    pub fn toSlice(self: AssetData, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
         return switch (self) {
-            .Invalid => "invalid",
+            .Invalid => if (c == .Upper) "INVALID" else "invalid",
             // Maps
-            .Map1 => "map_1",
+            .Map1 => if (c == .Upper) "MAP 1" else "map 1",
             // Sprites
-            .Gengar => "gengar",
-            .Pikachu => "pikachu",
-            .Snorelax => "snorelax",
-            .Smeargle => "smeargle",
-            .Squirtle => "squirtle",
+            .Gengar => if (c == .Upper) "GENGAR" else "gengar",
+            .Pikachu => if (c == .Upper) "PIKACHU" else "pikachu",
+            .Snorelax => if (c == .Upper) "SNORELAX" else "snorelax",
+            .Smeargle => if (c == .Upper) "SMEARGLE" else "smeargle",
+            .Squirtle => if (c == .Upper) "SQUIRTLE" else "squirtle",
         };
     }
 

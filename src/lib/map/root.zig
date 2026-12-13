@@ -1,20 +1,28 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../draw.zig").Draw;
-const MapType = @import("map_type.zig").MapType;
 const Camera = @import("../camera/root.zig").Camera;
 const AssetData = @import("../assets/root.zig").AssetData;
-const MapSelection = @import("map_selection.zig").MapSelection;
 const Building = @import("../building_comps/building.zig").Building;
 const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
 const getTileDimensions = @import("../utils.zig").getTileDimensions;
+
+pub const _dev = @import("_dev.zig"); // DEV ONLY
+pub const utils = @import("utils.zig");
+pub const MiniMap = @import("lib/mini_map.zig").MiniMap;
+pub const MapData = @import("lib/map_data.zig").MapData;
+pub const MapType = @import("lib/map_type.zig").MapType;
+pub const MapSelection = @import("lib/map_selection.zig").MapSelection;
+pub const MapImageData = @import("lib/map_image_data.zig").MapImageData;
+pub const MiniMapPlacement = @import("lib/mini_map_placement.zig").MiniMapPlacement;
 
 pub const Map = struct {
     tile_count_x: u32 = 0,
     tile_count_y: u32 = 0,
     allocator: std.mem.Allocator,
     selection: MapSelection = .{},
+    map_name: []const u8 = "map_1",
     map_type: MapType = .Isometric,
     hovered_tile: ?rl.Vector2 = null,
     building_preview: ?Building = null,
@@ -111,63 +119,24 @@ pub const Map = struct {
         Draw.triangle(&top, &bottom, &right, color);
     }
 
-    pub fn getMapRec(self: *const Map, opts: struct { buffer_tiles_x: u32 = 0, buffer_tiles_y: u32 = 0 }) rl.Rectangle {
-        const tile_size = getTileDimensions(self.map_type);
-        const tile_count_x_f32 = @as(f32, @floatFromInt(self.tile_count_x + opts.buffer_tiles_x));
-        const tile_count_y_f32 = @as(f32, @floatFromInt(self.tile_count_y + opts.buffer_tiles_y));
-        return switch (self.map_type) {
-            .Orthographic => .init(0, 0, tile_count_x_f32 * tile_size.x, tile_count_y_f32 * tile_size.y),
-            else => .init(0, 0, (tile_count_x_f32 + tile_count_y_f32) * tile_size.x * 0.5, (tile_count_x_f32 + tile_count_y_f32) * tile_size.y * 0.5),
+    pub fn init(allocator: std.mem.Allocator, map_name: []const u8) Map {
+        const map_data = AssetData.fromSlice(map_name).toMapData();
+        if (map_data) |d| return Map{ .allocator = allocator, .tile_count_x = d.tile_count_x, .tile_count_y = d.tile_count_y, .init_tile_focus = d.init_tile_focus, .map_type = d.map_type, .map_name = map_name };
+        return Map{
+            .allocator = allocator,
         };
     }
 
-    pub fn getMapCentre(self: *const Map) rl.Vector2 {
-        const tile_count_x_f32 = @as(f32, @floatFromInt(self.tile_count_x));
-        const tile_count_y_f32: f32 = @as(f32, @floatFromInt(self.tile_count_y));
-        return self.tileToWorld(.init(tile_count_x_f32 * 0.5, tile_count_y_f32 * 0.5));
-    }
-
-    pub fn init(allocator: std.mem.Allocator, asset_data: AssetData) Map {
-        const map_data = asset_data.toMapData();
-        if (map_data) |d| return Map{ .allocator = allocator, .tile_count_x = d.tile_count_x, .tile_count_y = d.tile_count_y, .init_tile_focus = d.init_tile_focus, .map_type = d.map_type };
-        return Map{ .allocator = allocator };
-    }
-
-    pub fn load(self: *Map, asset_data: AssetData) void {
+    pub fn load(self: *Map, map_name: []const u8) void {
         self.selection.clearData();
         self.buildings.clearRetainingCapacity();
         self.building_preview = null;
-        const map_data = asset_data.toMapData();
+        const map_data = AssetData.fromSlice(map_name).toMapData();
         if (map_data) |d| {
             self.tile_count_x = d.tile_count_x;
             self.tile_count_y = d.tile_count_y;
             self.init_tile_focus = d.init_tile_focus;
             self.map_type = d.map_type;
-        }
-    }
-
-    fn mousePosToMapTile(self: *const Map, input_handler_ptr: *InputHandler, rl_camera: rl.Camera2D) ?rl.Vector2 {
-        const tile_count_x_f32 = @as(f32, @floatFromInt(self.tile_count_x));
-        const tile_count_y_f32 = @as(f32, @floatFromInt(self.tile_count_y));
-        const world_pos = input_handler_ptr.*.mouse.getMouseWorldPos(rl_camera);
-        const tile_pos = self.worldToTile(world_pos);
-        const tile = rl.Vector2.init(@floor(tile_pos.x), @floor(tile_pos.y));
-        const tile_out_of_x_bounds = tile.x < 0 or tile.x >= tile_count_x_f32;
-        const tile_out_of_y_bounds = tile.y < 0 or tile.y >= tile_count_y_f32;
-        if (tile_out_of_x_bounds or tile_out_of_y_bounds) return null;
-        return tile;
-    }
-
-    pub fn tileToWorld(self: *const Map, tile: rl.Vector2) rl.Vector2 {
-        const tile_size = getTileDimensions(self.map_type);
-        switch (self.map_type) {
-            .Orthographic => return rl.Vector2.init(tile.x * tile_size.x, tile.y * tile_size.y),
-            else => {
-                const tile_count_y_f32: f32 = @as(f32, @floatFromInt(self.tile_count_y));
-                const y = (tile.x + tile.y) * tile_size.y * 0.5;
-                const x = (tile.x - tile.y + tile_count_y_f32) * tile_size.x * 0.5;
-                return rl.Vector2.init(x, y);
-            },
         }
     }
 
@@ -210,18 +179,6 @@ pub const Map = struct {
                     self.building_preview_valid = false;
                 }
             }
-        }
-    }
-
-    pub fn worldToTile(self: *const Map, world_pos: rl.Vector2) rl.Vector2 {
-        const tile_size = getTileDimensions(self.map_type);
-        switch (self.map_type) {
-            .Orthographic => return .init(world_pos.x / tile_size.x, world_pos.y / tile_size.y),
-            else => {
-                const y = world_pos.y / (tile_size.y * 0.5);
-                const x = world_pos.x / (tile_size.x * 0.5) - @as(f32, @floatFromInt(self.tile_count_y));
-                return .init((x + y) * 0.5, (y - x) * 0.5);
-            },
         }
     }
 };

@@ -1,16 +1,16 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Map = @import("map.zig").Map;
-const Draw = @import("../draw.zig").Draw;
-const Camera = @import("../camera/root.zig").Camera;
+const Map = @import("../root.zig").Map;
+const Draw = @import("../../draw.zig").Draw;
+const Camera = @import("../../camera/root.zig").Camera;
 const MiniMapPlacement = @import("mini_map_placement.zig").MiniMapPlacement;
-const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
-const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
+const InputHandler = @import("../../input_comps/input_handler.zig").InputHandler;
+const getScreenDimensions = @import("../../utils.zig").getScreenDimensions;
 
 pub const MiniMap = struct {
     pad: u8 = 8,
-    mouse_over: bool = false,
     dragging: bool = false,
+    mouse_over: bool = false,
     placement: MiniMapPlacement = .Right,
     size: rl.Vector2 = .init(256, 128),
     map_rec: rl.Rectangle = .init(0, 0, 0, 0),
@@ -42,15 +42,6 @@ pub const MiniMap = struct {
 
     pub fn init() MiniMap {
         return MiniMap{};
-    }
-
-    pub fn getViewportCorners(self: *const MiniMap, screen: rl.Vector2, camera: rl.Camera2D) [4]rl.Vector2 {
-        const screen_corners = [4]rl.Vector2{ .zero(), .init(screen.x, 0), screen, .init(0, screen.y) };
-        var corners: [4]rl.Vector2 = undefined;
-        for (screen_corners, 0..) |corner, i| {
-            corners[i] = rl.getWorldToScreen2D(rl.getScreenToWorld2D(corner, camera), self.rl_camera);
-        }
-        return corners;
     }
 
     pub fn resize(self: *MiniMap, screen: rl.Vector2, map: *const Map) void {

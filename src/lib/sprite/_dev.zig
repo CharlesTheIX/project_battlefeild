@@ -18,12 +18,12 @@ pub fn drawSpriteDetails(sprite_ptr: *Sprite, pos_ptr: *rl.Vector2, allocator: s
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    label = std.fmt.allocPrint(allocator, "-- State: {s}", .{sprite_ptr.*.state.toSlice()}) catch "-- State: Unknown";
+    label = std.fmt.allocPrint(allocator, "-- State: {s}", .{sprite_ptr.*.state.toSlice(.{})}) catch "-- State: Unknown";
     Draw.text(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    label = std.fmt.allocPrint(allocator, "-- Direction: {s}", .{sprite_ptr.*.direction.toSlice()}) catch "-- Direction: Unknown";
+    label = std.fmt.allocPrint(allocator, "-- Direction: {s}", .{sprite_ptr.*.direction.toSlice(.{})}) catch "-- Direction: Unknown";
     Draw.text(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
@@ -38,7 +38,7 @@ pub fn drawSpriteDetails(sprite_ptr: *Sprite, pos_ptr: *rl.Vector2, allocator: s
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    label = std.fmt.allocPrint(allocator, "-- Movement Type: {s}", .{sprite_ptr.*.movement_type.toSlice()}) catch "-- Movement Type: Unknown";
+    label = std.fmt.allocPrint(allocator, "-- Movement Type: {s}", .{sprite_ptr.*.movement_type.toSlice(.{})}) catch "-- Movement Type: Unknown";
     Draw.text(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;

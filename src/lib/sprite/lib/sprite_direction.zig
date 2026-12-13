@@ -20,16 +20,17 @@ pub const SpriteDirection = enum {
         if (v.x > 0 and v.y > 0) return .DownRight;
         return null;
     }
-    pub fn toSlice(self: SpriteDirection) []const u8 {
+    pub fn toSlice(self: SpriteDirection, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
         return switch (self) {
-            .Up => "Up",
-            .Down => "Down",
-            .Left => "Left",
-            .Right => "Right",
-            .UpLeft => "UpLeft",
-            .UpRight => "UpRight",
-            .DownLeft => "DownLeft",
-            .DownRight => "DownRight",
+            .Up => if (c == .Upper) "UP" else "up",
+            .Down => if (c == .Upper) "DOWN" else "down",
+            .Left => if (c == .Upper) "LEFT" else "left",
+            .Right => if (c == .Upper) "RIGHT" else "right",
+            .UpLeft => if (c == .Upper) "UP LEFT" else "up left",
+            .UpRight => if (c == .Upper) "UP RIGHT" else "up right",
+            .DownLeft => if (c == .Upper) "DOWN LEFT" else "down left",
+            .DownRight => if (c == .Upper) "DOWN RIGHT" else "down right",
         };
     }
 };

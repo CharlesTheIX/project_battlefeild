@@ -16,7 +16,7 @@ pub const AssetImage = enum {
         return &[_]AssetImage{ .Map1, .Gengar, .Pikachu, .Snorelax, .Smeargle, .Squirtle };
     }
 
-    pub fn fromSlice(slice: []const u8) ?AssetImage {
+    pub fn fromSlice(slice: []const u8) AssetImage {
         // Maps
         if (std.mem.eql(u8, slice, "map_1")) return .Map1;
         // Sprites
@@ -53,17 +53,18 @@ pub const AssetImage = enum {
         } else return null;
     }
 
-    pub fn toSlice(self: AssetImage) []const u8 {
+    pub fn toSlice(self: AssetImage, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
         return switch (self) {
-            .Invalid => "invalid",
+            .Invalid => if (c == .Upper) "INVALID" else "invalid",
             // Maps
-            .Map1 => "map_1",
+            .Map1 => if (c == .Upper) "MAP 1" else "map 1",
             // Sprites
-            .Gengar => "gengar",
-            .Pikachu => "pikachu",
-            .Snorelax => "snorelax",
-            .Smeargle => "smeargle",
-            .Squirtle => "squirtle",
+            .Gengar => if (c == .Upper) "GENGAR" else "gengar",
+            .Pikachu => if (c == .Upper) "PIKACHU" else "pikachu",
+            .Snorelax => if (c == .Upper) "SNORELAX" else "snorelax",
+            .Smeargle => if (c == .Upper) "SMEARGLE" else "smeargle",
+            .Squirtle => if (c == .Upper) "SQUIRTLE" else "squirtle",
         };
     }
 

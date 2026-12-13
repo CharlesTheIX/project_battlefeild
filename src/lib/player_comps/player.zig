@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Map = @import("../map_comps/map.zig").Map;
+const Map = @import("../map/root.zig").Map;
 const Keyboard = @import("../input_comps/keyboard.zig").Keyboard;
 
 pub const Player = struct {

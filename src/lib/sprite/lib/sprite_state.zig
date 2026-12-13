@@ -5,12 +5,13 @@ pub const SpriteState = enum {
     Walk,
     Run,
     Rest,
-    pub fn toSlice(self: SpriteState) []const u8 {
+    pub fn toSlice(self: SpriteState, opts: struct { case: enum { Upper, Lower } = .Upper }) []const u8 {
+        const c = opts.case;
         return switch (self) {
-            .Idle => "Idle",
-            .Walk => "Walk",
-            .Run => "Run",
-            .Rest => "Rest",
+            .Run => if (c == .Upper) "RUN" else "run",
+            .Idle => if (c == .Upper) "IDLE" else "idle",
+            .Walk => if (c == .Upper) "WALK" else "walk",
+            .Rest => if (c == .Upper) "REST" else "rest",
         };
     }
 };

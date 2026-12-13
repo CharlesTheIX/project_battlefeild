@@ -9,8 +9,8 @@ const drawMainHubScreen = @import("../_dev/draw_main_hub_screen.zig").drawMainHu
 const drawMiniMapScreen = @import("../_dev/draw_mini_map_screen.zig").drawMiniMapScreen;
 const drawInputHandlerScreen = @import("../_dev/draw_input_handler_screen.zig").drawInputHandlerScreen;
 
-const init_pos_x: u8 = 32;
-const init_pos_y: u8 = 32;
+const init_pos_x: u8 = 16;
+const init_pos_y: u8 = 16;
 
 pub const Dev = struct {
     active_screen: ?u8 = null,

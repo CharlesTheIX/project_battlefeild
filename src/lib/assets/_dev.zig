@@ -13,7 +13,7 @@ pub fn drawAssetDataDetails(pos_ptr: *rl.Vector2, allocator: std.mem.Allocator, 
     Draw.text(allocator, font, "Asset Data Details", pos_ptr, .{ .font_size = font_size * 2, .color = color });
     pos_ptr.*.y += font_size_f32 * 2;
     for (AssetData.arr()) |asset_data| {
-        const label = std.fmt.allocPrint(allocator, "-- Asset Data: {s}", .{asset_data.toSlice()}) catch "-- Asset Data: Unknown";
+        const label = std.fmt.allocPrint(allocator, "-- Asset Data: {s}", .{asset_data.toSlice(.{})}) catch "-- Asset Data: Unknown";
         Draw.text(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
@@ -29,7 +29,7 @@ pub fn drawAssetImageDetails(pos_ptr: *rl.Vector2, allocator: std.mem.Allocator,
     Draw.text(allocator, font, "Asset Image Details", pos_ptr, .{ .font_size = font_size * 2, .color = color });
     pos_ptr.*.y += font_size_f32 * 2;
     for (AssetImage.arr()) |asset_image| {
-        const label = std.fmt.allocPrint(allocator, "-- Asset Image: {s}", .{asset_image.toSlice()}) catch "-- Asset Image: Unknown";
+        const label = std.fmt.allocPrint(allocator, "-- Asset Image: {s}", .{asset_image.toSlice(.{})}) catch "-- Asset Image: Unknown";
         Draw.text(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
