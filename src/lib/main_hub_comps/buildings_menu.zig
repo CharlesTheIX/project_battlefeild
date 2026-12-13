@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Draw = @import("../draw.zig").Draw;
-const Mouse = @import("../input_comps/mouse.zig").Mouse;
+const Mouse = @import("../input_handler/root.zig").Mouse;
 const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
 const getTextWidth = @import("../utils.zig").getTextWidth;
 

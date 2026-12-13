@@ -4,8 +4,10 @@ const Draw = @import("../draw.zig").Draw;
 const Timer = @import("../timer.zig").Timer;
 const AssetData = @import("../assets/root.zig").AssetData;
 const AssetImage = @import("../assets/root.zig").AssetImage;
-const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
+
+const InputHandler = @import("../input_handler/root.zig").InputHandler;
+const getKeyboardActiveKeysInclude = @import("../input_handler/root.zig").utils.getKeyboardActiveKeysInclude;
 
 pub const _dev = @import("_dev.zig"); // DEV ONLY
 pub const utils = @import("utils.zig");
@@ -129,31 +131,29 @@ pub const Sprite = struct {
     }
 
     pub fn update(self: *Sprite, input_handler_ptr: *InputHandler, timer_ptr: *Timer, delta_time: f32) void {
-        var kb = input_handler_ptr.*.keyboard;
-        if (kb.activeKeysInclude(&.{.U}, .{})) self.movement_active = !self.movement_active;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.U}, .{})) self.movement_active = !self.movement_active;
         if (self.movement_active) {
             self.updateMovement(input_handler_ptr);
             self.updateFrame(delta_time);
         } else {
-            if (kb.activeKeysInclude(&.{.Y}, .{})) self.cycleState();
-            if (kb.activeKeysInclude(&.{.I}, .{})) self.cycleSprite();
-            if (kb.activeKeysInclude(&.{.Space}, .{})) self.cycleFrame();
-            if (kb.activeKeysInclude(&.{.Enter}, .{})) self.cycleDirection();
+            if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.Y}, .{})) self.cycleState();
+            if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.I}, .{})) self.cycleSprite();
+            if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.Space}, .{})) self.cycleFrame();
+            if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.Enter}, .{})) self.cycleDirection();
         }
-        if (kb.activeKeysInclude(&.{ .I, .U, .Y, .Space, .Enter }, .{ .filter = .Or })) timer_ptr.*.start();
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{ .I, .U, .Y, .Space, .Enter }, .{ .filter = .Or })) timer_ptr.*.start();
     }
 
     fn updateMovement(self: *Sprite, input_handler_ptr: *InputHandler) void {
-        var kb = input_handler_ptr.*.keyboard;
         var movement = rl.Vector2.init(0, 0);
         const previous_state = self.state;
-        if (kb.activeKeysInclude(&.{.W}, .{})) movement.y -= 1;
-        if (kb.activeKeysInclude(&.{.S}, .{})) movement.y += 1;
-        if (kb.activeKeysInclude(&.{.A}, .{})) movement.x -= 1;
-        if (kb.activeKeysInclude(&.{.D}, .{})) movement.x += 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.W}, .{})) movement.y -= 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.S}, .{})) movement.y += 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.A}, .{})) movement.x -= 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.D}, .{})) movement.x += 1;
         movement = movement.normalize();
         if (movement.length() > 0) {
-            if (kb.activeKeysInclude(&.{.LeftShift}, .{})) {
+            if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &.{.LeftShift}, .{})) {
                 self.state = .Run;
                 movement = movement.scale(2);
             } else self.state = .Walk;

@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("../map/root.zig").Map;
-const Keyboard = @import("../input_comps/keyboard.zig").Keyboard;
+const Keyboard = @import("../input_handler/root.zig").Keyboard;
 
 pub const Player = struct {
     tile: rl.Vector2 = .zero(),

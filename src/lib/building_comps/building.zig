@@ -1,5 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
+
 const BuildingData = @import("building_data.zig").BuildingData;
 const BuildingType = @import("building_type.zig").BuildingType;
 

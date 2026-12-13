@@ -3,7 +3,7 @@ const Map = @import("root.zig").Map;
 const MiniMap = @import("lib/mini_map.zig").MiniMap;
 const MapType = @import("lib/map_type.zig").MapType;
 const MapSelection = @import("lib/map_selection.zig").MapSelection;
-const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
+const InputHandler = @import("../input_handler/root.zig").InputHandler;
 const getTileDimensions = @import("../utils.zig").getTileDimensions;
 
 pub fn getMapCentre(map_ptr: *const Map) rl.Vector2 {

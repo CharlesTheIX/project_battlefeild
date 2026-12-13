@@ -4,7 +4,7 @@ const Map = @import("../root.zig").Map;
 const Draw = @import("../../draw.zig").Draw;
 const Camera = @import("../../camera/root.zig").Camera;
 const MiniMapPlacement = @import("mini_map_placement.zig").MiniMapPlacement;
-const InputHandler = @import("../../input_comps/input_handler.zig").InputHandler;
+const InputHandler = @import("../../input_handler/root.zig").InputHandler;
 const getScreenDimensions = @import("../../utils.zig").getScreenDimensions;
 
 pub const MiniMap = struct {

@@ -3,10 +3,11 @@ const rl = @import("raylib");
 const Draw = @import("../draw.zig").Draw;
 const Camera = @import("../camera/root.zig").Camera;
 const AssetData = @import("../assets/root.zig").AssetData;
-const Building = @import("../building_comps/building.zig").Building;
-const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
-const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
+const InputHandler = @import("../input_handler/root.zig").InputHandler;
 const getTileDimensions = @import("../utils.zig").getTileDimensions;
+
+const Building = @import("../building_comps/building.zig").Building;
+const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
 
 pub const _dev = @import("_dev.zig"); // DEV ONLY
 pub const utils = @import("utils.zig");

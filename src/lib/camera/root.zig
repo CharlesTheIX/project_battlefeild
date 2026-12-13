@@ -1,9 +1,11 @@
 const std = @import("std");
 const rl = @import("raylib");
 
-const MouseClick = @import("../input_comps/mouse_click.zig").MouseClick;
-const KeyboardKey = @import("../input_comps/keyboard_key.zig").KeyboardKey;
-const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
+const MouseClick = @import("../input_handler/root.zig").MouseClick;
+const KeyboardKey = @import("../input_handler/root.zig").KeyboardKey;
+const InputHandler = @import("../input_handler/root.zig").InputHandler;
+const getMouseActiveClicksInclude = @import("../input_handler/root.zig").utils.getMouseActiveClicksInclude;
+const getKeyboardActiveKeysInclude = @import("../input_handler/root.zig").utils.getKeyboardActiveKeysInclude;
 
 const invertScroll = @import("../utils.zig").invertScroll;
 const rotateVector = @import("../utils.zig").rotateVector;
@@ -15,6 +17,7 @@ const getWorldToMapTile = @import("../map/root.zig").utils.getWorldToMapTile;
 const getMapTileToWorld = @import("../map/root.zig").utils.getMapTileToWorld;
 
 pub const _dev = @import("_dev.zig"); // DEV ONLY
+pub const utils = @import("utils.zig");
 pub const CameraZoom = @import("lib/camera_zoom.zig").CameraZoom;
 pub const CameraState = @import("lib/camera_state.zig").CameraState;
 pub const CameraMovement = @import("lib/camera_movement.zig").CameraMovement;
@@ -158,11 +161,10 @@ pub const Camera = struct {
     }
 
     fn updateMovementFromClick(self: *Camera, input_handler_ptr: *InputHandler, mouse_blocked: bool) void {
-        var mouse = input_handler_ptr.*.mouse;
-        const middle_click_active = !mouse_blocked and mouse.activeClicksInclude(&[_]MouseClick{.Middle}, .{});
+        const middle_click_active = !mouse_blocked and getMouseActiveClicksInclude(&input_handler_ptr.*.mouse, &[_]MouseClick{.Middle}, .{});
         if (middle_click_active) {
             input_handler_ptr.*.mouse.setCursor(.ResizeALL);
-            const mouse_pos = mouse.pos;
+            const mouse_pos = input_handler_ptr.*.mouse.pos;
             if (!self.movement.mouse_pan_active) {
                 self.movement.mouse_pan_active = true;
                 self.movement.mouse_pan_start = mouse_pos;
@@ -176,14 +178,13 @@ pub const Camera = struct {
     }
 
     fn updateMovementFromKeyboard(self: *Camera, input_handler_ptr: *InputHandler) void {
-        var movement = rl.Vector2.zero();
-        var kb = input_handler_ptr.*.keyboard;
         var speed = self.movement.speed;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) speed *= 4;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .W, .Up }, .{})) movement.y -= 1;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .A, .Left }, .{})) movement.x -= 1;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .S, .Down }, .{})) movement.y += 1;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .D, .Right }, .{})) movement.x += 1;
+        var movement = rl.Vector2.zero();
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) speed *= 4;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .W, .Up }, .{})) movement.y -= 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .A, .Left }, .{})) movement.x -= 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .S, .Down }, .{})) movement.y += 1;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .D, .Right }, .{})) movement.x += 1;
         if (movement.x == 0 and movement.y == 0) return;
         movement = rotateVector(movement, -self.rl_camera.rotation);
         movement = movement.normalize();
@@ -192,8 +193,7 @@ pub const Camera = struct {
     }
 
     fn updateMovementFromScroll(self: *Camera, input_handler_ptr: *InputHandler) void {
-        var kb = input_handler_ptr.*.keyboard;
-        if (kb.activeKeysInclude(&[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) return;
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) return;
         var movement = invertScroll(&input_handler_ptr.*.mouse.scroll);
         movement = rotateVector(movement, -self.rl_camera.rotation);
         movement = movement.scale(self.movement.speed * self.movement.lerp_speed / self.rl_camera.zoom);
@@ -210,16 +210,15 @@ pub const Camera = struct {
     }
 
     fn updateRotationFromKeyboard(self: *Camera, input_handler_ptr: *InputHandler) void {
-        var kb = input_handler_ptr.*.keyboard;
-        const rotate_left = kb.activeKeysInclude(&[_]KeyboardKey{.RightBracket}, .{});
-        const rotate_right = kb.activeKeysInclude(&[_]KeyboardKey{.LeftBracket}, .{});
+        const rotate_left = getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{.RightBracket}, .{});
+        const rotate_right = getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{.LeftBracket}, .{});
         if (rotate_left) self.rotation.target -= self.rotation.speed;
         if (rotate_right) self.rotation.target += self.rotation.speed;
     }
 
     fn updateRotationFromScroll(self: *Camera, input_handler_ptr: *InputHandler) void {
         if (input_handler_ptr.*.mouse.scroll.x == 0 and input_handler_ptr.*.mouse.scroll.y == 0) return;
-        const has_rotation_modifier = input_handler_ptr.*.keyboard.activeKeysInclude(&[_]KeyboardKey{ .LeftAlt, .RightAlt }, .{});
+        const has_rotation_modifier = getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .LeftAlt, .RightAlt }, .{});
         if (has_rotation_modifier) self.rotation.target += invertScroll(&input_handler_ptr.*.mouse.scroll).y * self.rotation.speed;
     }
 
@@ -233,16 +232,15 @@ pub const Camera = struct {
     }
 
     fn updateZoomFromKeyboard(self: *Camera, input_handler_ptr: *InputHandler) void {
-        var kb = input_handler_ptr.*.keyboard;
-        const zoom_in = kb.activeKeysInclude(&[_]KeyboardKey{.Equal}, .{});
-        const zoom_out = kb.activeKeysInclude(&[_]KeyboardKey{.Minus}, .{});
+        const zoom_in = getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{.Equal}, .{});
+        const zoom_out = getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{.Minus}, .{});
         if (zoom_in) self.setZoomTarget(self.zoom.target + self.zoom.speed);
         if (zoom_out) self.setZoomTarget(self.zoom.target - self.zoom.speed);
     }
 
     fn updateZoomFromScroll(self: *Camera, input_handler_ptr: *InputHandler) void {
         if (input_handler_ptr.*.mouse.scroll.y == 0 and input_handler_ptr.*.mouse.scroll.x == 0) return;
-        if (input_handler_ptr.*.keyboard.activeKeysInclude(&[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) {
+        if (getKeyboardActiveKeysInclude(&input_handler_ptr.*.keyboard, &[_]KeyboardKey{ .LeftShift, .RightShift }, .{})) {
             self.setZoomTarget(self.zoom.target + invertScroll(&input_handler_ptr.*.mouse.scroll).x * self.zoom.speed);
         }
     }

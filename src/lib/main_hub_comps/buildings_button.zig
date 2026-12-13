@@ -1,7 +1,7 @@
 const rl = @import("raylib");
 const Draw = @import("../draw.zig").Draw;
 const MainHub = @import("main_hub.zig").MainHub;
-const Mouse = @import("../input_comps/mouse.zig").Mouse;
+const Mouse = @import("../input_handler/root.zig").Mouse;
 
 pub const BuildingsButton = struct {
     pub fn draw(self: *BuildingsButton, main_hub_ptr: *MainHub, offset_ptr: *rl.Vector2) void {

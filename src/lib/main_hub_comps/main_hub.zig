@@ -1,13 +1,16 @@
 const std = @import("std");
 const rl = @import("raylib");
+
+const Mouse = @import("../input_handler/root.zig").Mouse;
+const InputHandler = @import("../input_handler/root.zig").InputHandler;
+
 const Draw = @import("../draw.zig").Draw;
-const Mouse = @import("../input_comps/mouse.zig").Mouse;
 const BuildingsMenu = @import("buildings_menu.zig").BuildingsMenu;
 const MainHubContent = @import("main_hub_content.zig").MainHubContent;
 const BuildingsButton = @import("buildings_button.zig").BuildingsButton;
 const MainHubPlacement = @import("main_hub_placement.zig").MainHubPlacement;
-const InputHandler = @import("../input_comps/input_handler.zig").InputHandler;
 const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
+
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
 const getTextWidth = @import("../utils.zig").getTextWidth;
 

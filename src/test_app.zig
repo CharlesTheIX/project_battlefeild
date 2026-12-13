@@ -2,20 +2,27 @@ const std = @import("std");
 const rl = @import("raylib");
 const AppCtx = @import("root.zig").AppCtx;
 const Draw = @import("lib/draw.zig").Draw;
-const Map = @import("lib/map/root.zig").Map;
 const Timer = @import("lib/timer.zig").Timer;
-const MiniMap = @import("lib/map/root.zig").MiniMap;
-const Camera = @import("lib/camera/root.zig").Camera;
-const Sprite = @import("lib/sprite/root.zig").Sprite;
-const InputHandler = @import("lib/input_comps/input_handler.zig").InputHandler;
+
+const InputHandler = @import("lib/input_handler/root.zig").InputHandler;
+const drawInputHandlerDetails = @import("lib/input_handler/root.zig")._dev.drawInputHandlerDetails;
+
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
+
+const Map = @import("lib/map/root.zig").Map;
+const MiniMap = @import("lib/map/root.zig").MiniMap;
 const drawMapDetails = @import("lib/map/root.zig")._dev.drawMapDetails;
 const drawMiniMapDetails = @import("lib/map/root.zig")._dev.drawMiniMapDetails;
-const drawCameraDetails = @import("lib/camera/root.zig")._dev.drawCameraDetails;
-const drawSpriteDetails = @import("lib/sprite/root.zig")._dev.drawSpriteDetails;
-const drawAssetDataDetails = @import("lib/assets/root.zig")._dev.drawAssetDataDetails;
 const drawMapBuildingDetails = @import("lib/map/root.zig")._dev.drawMapBuildingDetails;
+
+const Camera = @import("lib/camera/root.zig").Camera;
+const drawCameraDetails = @import("lib/camera/root.zig")._dev.drawCameraDetails;
+
+const Sprite = @import("lib/sprite/root.zig").Sprite;
+const drawSpriteDetails = @import("lib/sprite/root.zig")._dev.drawSpriteDetails;
+
+const drawAssetDataDetails = @import("lib/assets/root.zig")._dev.drawAssetDataDetails;
 const drawAssetImageDetails = @import("lib/assets/root.zig")._dev.drawAssetImageDetails;
 
 pub const TestApp = struct {
@@ -51,11 +58,11 @@ pub const TestApp = struct {
 
         Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
         Draw.circle(screen_dims.scale(0.5), 2.0, rl.Color.red, .{});
-        self.drawDev();
+        self.drawDev(); // DEV ONLY
         rl.endDrawing();
     }
 
-    fn drawDev(self: *TestApp) void {
+    fn drawDev(self: *TestApp) void { // DEV ONLY
         var pos = rl.Vector2.init(16, 16);
         const allocator = self.ctx_ptr.*.allocator;
         drawSpriteDetails(&self.sprite, &pos, allocator, .{ .font = self.font });
@@ -76,6 +83,9 @@ pub const TestApp = struct {
         pos.y = 16;
         pos.x += 400;
         drawMiniMapDetails(&self.mini_map, &pos, allocator, .{ .font = self.font });
+        pos.y = 16;
+        pos.x += 400;
+        drawInputHandlerDetails(&self.input_handler, &pos, allocator, .{ .font = self.font });
     }
 
     pub fn init(ctx_ptr: *AppCtx) TestApp {
