@@ -4,15 +4,15 @@ const Map = @import("../map/root.zig").Map;
 const Keyboard = @import("../input_handler/root.zig").Keyboard;
 
 pub const Player = struct {
-    tile: rl.Vector2 = .zero(),
-    selected: bool = false,
-    movement_mode: MovementMode = .CardinalFree,
-    update_from_keyboard: bool = true,
-    update_from_click: bool = true,
     speed: f32 = 4,
-    destination: ?rl.Vector2 = null,
     step_elapsed: f32 = 0,
+    selected: bool = false,
+    tile: rl.Vector2 = .zero(),
+    update_from_click: bool = true,
+    destination: ?rl.Vector2 = null,
+    update_from_keyboard: bool = true,
     last_direction: rl.Vector2 = .zero(),
+    movement_mode: MovementMode = .CardinalFree,
 
     pub const MovementMode = enum {
         CardinalFree,

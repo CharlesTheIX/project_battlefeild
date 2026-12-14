@@ -1,10 +1,12 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Draw = @import("../draw.zig").Draw;
 const Camera = @import("../camera/root.zig").Camera;
 const AssetData = @import("../assets/root.zig").AssetData;
 const InputHandler = @import("../input_handler/root.zig").InputHandler;
 const getTileDimensions = @import("../utils.zig").getTileDimensions;
+const drawLine = @import("../draw/root.zig").drawLine;
+const drawRectangle = @import("../draw/root.zig").drawRectangle;
+const drawTriangle = @import("../draw/root.zig").drawTriangle;
 
 const Building = @import("../building_comps/building.zig").Building;
 const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
@@ -58,7 +60,7 @@ pub const Map = struct {
     }
 
     fn drawBackground(self: *const Map) void {
-        Draw.rectangle(self.getMapRec(.{}), .{ .color = rl.Color.black });
+        drawRectangle(self.getMapRec(.{}), .{ .color = rl.Color.black });
     }
 
     pub fn drawBuildingPreview(self: *const Map) void {
@@ -77,12 +79,12 @@ pub const Map = struct {
         var bottom = self.tileToWorld(tile.add(size));
         var left = self.tileToWorld(tile.add(.init(0, size.y)));
         var right = self.tileToWorld(tile.add(.init(size.x, 0)));
-        Draw.triangle(&top, &left, &bottom, color);
-        Draw.triangle(&top, &bottom, &right, color);
-        Draw.line(&top, &left, color, .{});
-        Draw.line(&left, &bottom, color, .{});
-        Draw.line(&bottom, &right, color, .{});
-        Draw.line(&right, &top, color, .{});
+        drawTriangle(&top, &left, &bottom, .{ .color = color });
+        drawTriangle(&top, &bottom, &right, .{ .color = color });
+        drawLine(&top, &left, .{ .color = color });
+        drawLine(&left, &bottom, .{ .color = color });
+        drawLine(&bottom, &right, .{ .color = color });
+        drawLine(&right, &top, .{ .color = color });
     }
 
     fn drawHoveredTile(self: *const Map) void {
@@ -98,7 +100,7 @@ pub const Map = struct {
             var start = self.tileToWorld(.init(offset_f32, 0));
             const tile_count_y_f32: f32 = @as(f32, @floatFromInt(self.tile_count_y));
             var end = self.tileToWorld(.init(offset_f32, tile_count_y_f32));
-            Draw.line(&start, &end, color, .{});
+            drawLine(&start, &end, .{ .color = color });
             if (x == self.tile_count_x) break;
         }
         while (true) : (y += 1) {
@@ -106,7 +108,7 @@ pub const Map = struct {
             var start = self.tileToWorld(.init(0, offset_f32));
             const tile_count_x_f32: f32 = @as(f32, @floatFromInt(self.tile_count_x));
             var end = self.tileToWorld(.init(tile_count_x_f32, offset_f32));
-            Draw.line(&start, &end, color, .{});
+            drawLine(&start, &end, .{ .color = color });
             if (y == self.tile_count_y) break;
         }
     }
@@ -116,8 +118,8 @@ pub const Map = struct {
         var left = self.tileToWorld(tile.add(.init(0, 1)));
         var right = self.tileToWorld(tile.add(.init(1, 0)));
         var bottom = self.tileToWorld(tile.add(.init(1, 1)));
-        Draw.triangle(&top, &left, &bottom, color);
-        Draw.triangle(&top, &bottom, &right, color);
+        drawTriangle(&top, &left, &bottom, .{ .color = color });
+        drawTriangle(&top, &bottom, &right, .{ .color = color });
     }
 
     pub fn init(allocator: std.mem.Allocator, map_name: []const u8) Map {

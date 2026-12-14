@@ -2,8 +2,8 @@ const std = @import("std");
 const rl = @import("raylib");
 const utils = @import("../utils.zig");
 const Map = @import("../root.zig").Map;
-const Draw = @import("../../draw.zig").Draw;
 const MapType = @import("map_type.zig").MapType;
+const drawRectangle = @import("../../draw/root.zig").drawRectangle;
 
 pub const MapSelection = struct {
     dragging: bool = false,
@@ -27,7 +27,7 @@ pub const MapSelection = struct {
     pub fn draw(self: *const MapSelection, rl_camera: rl.Camera2D) void {
         if (!self.dragging) return;
         const rec = utils.getMapSelectionScreenRec(self, rl_camera) orelse return;
-        Draw.rectangle(rec, .{ .color = rl.Color.orange.alpha(0.12), .has_border = true, .border_thickness = 4.0, .border_color = rl.Color.orange });
+        drawRectangle(rec, .{ .color = rl.Color.orange.alpha(0.12), .has_border = true, .border_thickness = 4.0, .border_color = rl.Color.orange });
     }
 
     pub fn update(self: *MapSelection, map: *const Map, mouse_pos: rl.Vector2, rl_camera: rl.Camera2D, blocked_recs: []const rl.Rectangle, mouse_blocked: bool, active: bool, pressed: bool, down: bool) void {

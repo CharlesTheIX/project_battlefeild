@@ -1,5 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
+const DiceType = @import("lib/dice_type.zig").DiceType;
 
 pub const Dice = struct {
     results: []u8 = &.{},
@@ -26,28 +27,5 @@ pub const Dice = struct {
             for (results) |*result| result.* = @intCast(rl.getRandomValue(1, @intCast(dice_type.sides())));
         }
         self.results = results;
-    }
-};
-
-pub const DiceType = enum {
-    D4,
-    D6,
-    D12,
-    D20,
-    pub fn sides(self: DiceType) u8 {
-        return switch (self) {
-            .D4 => 4,
-            .D6 => 6,
-            .D12 => 12,
-            .D20 => 20,
-        };
-    }
-    pub fn toSlice(self: DiceType) []const u8 {
-        return switch (self) {
-            .D4 => "D4",
-            .D6 => "D6",
-            .D12 => "D12",
-            .D20 => "D20",
-        };
     }
 };

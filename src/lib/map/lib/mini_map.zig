@@ -1,11 +1,13 @@
 const std = @import("std");
 const rl = @import("raylib");
 const Map = @import("../root.zig").Map;
-const Draw = @import("../../draw.zig").Draw;
 const Camera = @import("../../camera/root.zig").Camera;
-const MiniMapPlacement = @import("mini_map_placement.zig").MiniMapPlacement;
 const InputHandler = @import("../../input_handler/root.zig").InputHandler;
+const MiniMapPlacement = @import("mini_map_placement.zig").MiniMapPlacement;
 const getScreenDimensions = @import("../../utils.zig").getScreenDimensions;
+const drawLine = @import("../../draw/root.zig").drawLine;
+const drawRectangle = @import("../../draw/root.zig").drawRectangle;
+const drawTriangle = @import("../../draw/root.zig").drawTriangle;
 
 pub const MiniMap = struct {
     pad: u8 = 8,
@@ -23,19 +25,19 @@ pub const MiniMap = struct {
 
     pub fn draw(self: *const MiniMap, map: *const Map, camera: *const Camera) void {
         if (self.map_rec.width <= 0 or self.map_rec.height <= 0) return;
-        Draw.rectangle(self.background_rec, .{ .color = rl.Color.white.alpha(0.7) });
+        drawRectangle(self.background_rec, .{ .color = rl.Color.white.alpha(0.7) });
         rl.beginScissorMode(@intFromFloat(self.map_rec.x), @intFromFloat(self.map_rec.y), @intFromFloat(self.map_rec.width), @intFromFloat(self.map_rec.height));
         rl.beginMode2D(self.rl_camera);
         map.draw();
         rl.endMode2D();
         const color = rl.Color.orange.alpha(0.15);
         var corners = self.getViewportCorners(getScreenDimensions(), camera.rl_camera);
-        Draw.triangle(&corners[0], &corners[3], &corners[2], color);
-        Draw.triangle(&corners[0], &corners[2], &corners[1], color);
+        drawTriangle(&corners[0], &corners[3], &corners[2], .{ .color = color });
+        drawTriangle(&corners[0], &corners[2], &corners[1], .{ .color = color });
         for (corners, 0..) |corner, i| {
             var start = corner;
             var end = corners[(i + 1) % corners.len];
-            Draw.line(&start, &end, rl.Color.orange, .{ .thickness = 2 });
+            drawLine(&start, &end, .{ .color = rl.Color.orange, .thickness = 2 });
         }
         rl.endScissorMode();
     }

@@ -1,8 +1,9 @@
 const std = @import("std");
 const rl = @import("raylib");
 const AppCtx = @import("root.zig").AppCtx;
-const Draw = @import("lib/draw.zig").Draw;
-const Timer = @import("lib/timer.zig").Timer;
+const Timer = @import("lib/timer/root.zig").Timer;
+const drawGrid = @import("lib/draw/root.zig").drawGrid;
+const drawCircle = @import("lib/draw/root.zig").drawCircle;
 
 const InputHandler = @import("lib/input_handler/root.zig").InputHandler;
 const drawInputHandlerDetails = @import("lib/input_handler/root.zig")._dev.drawInputHandlerDetails;
@@ -52,12 +53,12 @@ pub const TestApp = struct {
         const screen_dims = getScreenDimensions();
 
         rl.beginMode2D(self.camera.rl_camera);
-        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .maroon);
+        drawGrid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), .{ .tile_size = 16, .color = .maroon });
         self.sprite.draw();
         rl.endMode2D();
 
-        Draw.grid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), 16, .orange);
-        Draw.circle(screen_dims.scale(0.5), 2.0, rl.Color.red, .{});
+        drawGrid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), .{ .tile_size = 16, .color = .orange });
+        drawCircle(screen_dims.scale(0.5), 2.0, .{ .color = rl.Color.red });
         self.drawDev(); // DEV ONLY
         rl.endDrawing();
     }

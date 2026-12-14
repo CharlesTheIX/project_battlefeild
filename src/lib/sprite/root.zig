@@ -1,10 +1,11 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Draw = @import("../draw.zig").Draw;
-const Timer = @import("../timer.zig").Timer;
+const Timer = @import("../timer/root.zig").Timer;
 const AssetData = @import("../assets/root.zig").AssetData;
 const AssetImage = @import("../assets/root.zig").AssetImage;
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
+const drawTexture = @import("../draw/root.zig").drawTexture;
+const drawRectangle = @import("../draw/root.zig").drawRectangle;
 
 const InputHandler = @import("../input_handler/root.zig").InputHandler;
 const getKeyboardActiveKeysInclude = @import("../input_handler/root.zig").utils.getKeyboardActiveKeysInclude;
@@ -100,8 +101,8 @@ pub const Sprite = struct {
                 pos.y -= src_rec.height / 2;
                 src_rec.x += @as(f32, @floatFromInt(self.current_frame)) * core_rec.width;
                 const dest_rec = rl.Rectangle.init(pos.x, pos.y, src_rec.width, src_rec.height);
-                Draw.texture(tex, dest_rec, src_rec, .{});
-                Draw.rectangle(dest_rec, .{ .color = rl.Color.red.alpha(0.5) });
+                drawTexture(tex, dest_rec, src_rec, .{});
+                drawRectangle(dest_rec, .{ .color = rl.Color.red.alpha(0.5) });
             }
         }
     }

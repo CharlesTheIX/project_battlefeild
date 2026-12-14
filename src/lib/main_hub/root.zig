@@ -4,25 +4,28 @@ const rl = @import("raylib");
 const Mouse = @import("../input_handler/root.zig").Mouse;
 const InputHandler = @import("../input_handler/root.zig").InputHandler;
 
-const Draw = @import("../draw.zig").Draw;
-const BuildingsMenu = @import("buildings_menu.zig").BuildingsMenu;
-const MainHubContent = @import("main_hub_content.zig").MainHubContent;
-const BuildingsButton = @import("buildings_button.zig").BuildingsButton;
-const MainHubPlacement = @import("main_hub_placement.zig").MainHubPlacement;
 const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
 
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
 const getTextWidth = @import("../utils.zig").getTextWidth;
+const drawRectangle = @import("../draw/root.zig").drawRectangle;
+
+pub const _dev = @import("_dev.zig"); // DEV ONLY
+pub const utils = @import("utils.zig");
+pub const BuildingsMenu = @import("lib/buildings_menu.zig").BuildingsMenu;
+pub const MainHubContent = @import("lib/main_hub_content.zig").MainHubContent;
+pub const BuildingsButton = @import("lib/buildings_button.zig").BuildingsButton;
+pub const MainHubPlacement = @import("lib/main_hub_placement.zig").MainHubPlacement;
 
 pub const MainHub = struct {
     pad: u8 = 8,
     expanded: bool = false,
     mouse_over: bool = false,
-    selected_building: ?BuildingType = null,
     building_rotated: bool = false,
     main_hub_content: MainHubContent,
     placement: MainHubPlacement = .Left,
     building_button: BuildingsButton = .{},
+    selected_building: ?BuildingType = null,
     sidebar_rec: rl.Rectangle = .init(0, 0, 0, 0),
 
     pub fn deinit(self: *MainHub) void {
@@ -30,7 +33,7 @@ pub const MainHub = struct {
     }
 
     pub fn draw(self: *MainHub, font: ?rl.Font) void {
-        Draw.rectangle(self.sidebar_rec, .{ .color = rl.Color.white.alpha(0.7) });
+        drawRectangle(self.sidebar_rec, .{ .color = rl.Color.white.alpha(0.7) });
         const pad_f32: f32 = @as(f32, @floatFromInt(self.pad));
         var pos = rl.Vector2.init(pad_f32, pad_f32 * 2);
         self.building_button.draw(self, &pos);

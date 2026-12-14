@@ -1,7 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
 const App = @import("../root.zig").App;
-const Timer = @import("../lib/timer.zig").Timer;
+const Timer = @import("../lib/timer/root.zig").Timer;
+const drawRectangle = @import("../lib/draw/root.zig").drawRectangle;
 const drawInitScreen = @import("../_dev/draw_init_screen.zig").drawInitScreen;
 const drawMapScreen = @import("../_dev/draw_map_screen.zig").drawMapScreen;
 const drawCameraScreen = @import("../_dev/draw_camera_screen.zig").drawCameraScreen;
@@ -25,7 +26,7 @@ pub const Dev = struct {
         if (self.active_screen) |screen| {
             const background_rec = rl.Rectangle.init(0, 0, @as(f32, @floatFromInt(rl.getScreenWidth())), @as(f32, @floatFromInt(rl.getScreenHeight())));
             const background_color = rl.Color.black.alpha(0.7);
-            rl.drawRectangleRec(background_rec, background_color);
+            drawRectangle(background_rec, .{ .color = background_color });
             var pos = rl.Vector2.init(@as(f32, @floatFromInt(init_pos_x)), @as(f32, @floatFromInt(init_pos_y)));
             const font = app_ptr.*.font;
             const map_ptr = &app_ptr.*.map;

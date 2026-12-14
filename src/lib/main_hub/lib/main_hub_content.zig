@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Mouse = @import("../input_handler/root.zig").Mouse;
+const Mouse = @import("../../input_handler/root.zig").Mouse;
 const BuildingsMenu = @import("buildings_menu.zig").BuildingsMenu;
-const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
+const BuildingType = @import("../../building_comps/building_type.zig").BuildingType;
 
 pub const MainHubContent = struct {
     allocator: std.mem.Allocator,
@@ -14,13 +14,6 @@ pub const MainHubContent = struct {
         if (rec.width <= 0 or rec.height <= 0) return;
         var close_rec = self.getCloseRec(pad_ptr.*);
         self.buildings_menu.draw(&rec, pad_ptr, font, &close_rec, selected);
-    }
-
-    fn getCloseRec(self: *MainHubContent, pad: u8) rl.Rectangle {
-        const pad_f32: f32 = @floatFromInt(pad);
-        const width = @max(0, self.background_rec.width - pad_f32 * 2);
-        const height = @min(32, @max(0, self.background_rec.height - pad_f32 * 2));
-        return .init(self.background_rec.x + pad_f32, self.background_rec.y + self.background_rec.height - pad_f32 - height, width, height);
     }
 
     pub fn init(allocator: std.mem.Allocator) MainHubContent {
