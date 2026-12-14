@@ -35,7 +35,7 @@ pub const TestApp = struct {
     pub fn deinit(self: *TestApp) void {
         self.mini_map.deinit();
         self.map.deinit();
-        if (self.message_box) |message_box| message_box.deinit();
+        if (self.message_box) |*message_box| message_box.deinit();
         self.sprite.deinit();
         self.camera.deinit();
         self.input_handler.deinit();
@@ -53,7 +53,7 @@ pub const TestApp = struct {
         drawGrid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), .{ .tile_size = 16, .color = .maroon });
         self.sprite.draw();
         rl.endMode2D();
-        if (self.message_box) |message_box| message_box.draw();
+        if (self.message_box) |*message_box| message_box.draw();
 
         drawGrid(rl.Rectangle.init(0, 0, screen_dims.x, screen_dims.y), .{ .tile_size = 16, .color = .orange });
         drawCircle(screen_dims.scale(0.5), 2.0, .{ .color = rl.Color.red });
@@ -119,7 +119,7 @@ pub const TestApp = struct {
         while (!rl.windowShouldClose() and !self.ctx_ptr.shutdown) {
             if (rl.isWindowResized()) {
                 self.camera.resize(getScreenDimensions().scale(0.5), .{ .target = self.sprite.pos });
-                if (self.message_box) |message_box| message_box.resize();
+                if (self.message_box) |*message_box| message_box.resize();
             }
             self.update();
             self.draw();
@@ -133,7 +133,7 @@ pub const TestApp = struct {
         self.input_timer.update(delta_time);
         if (self.input_timer.state != .Running) {
             self.sprite.update(&self.input_handler, &self.input_timer, delta_time);
-            if (self.message_box) |message_box| message_box.update();
+            if (self.message_box) |*message_box| message_box.update();
         }
     }
 };

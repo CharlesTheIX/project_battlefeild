@@ -47,18 +47,16 @@ pub fn drawMapDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: std.mem.Al
     pos_ptr.*.y += font_size_f32;
 
     const map_building_preview = map_ptr.*.building_preview;
-    if (map_building_preview) |building_preview| {
-        var building = building_preview;
-        const tile = getBuildingTile(&building);
+    if (map_building_preview) |*building_preview| {
+        const tile = getBuildingTile(building_preview);
         label = std.fmt.allocPrint(allocator, "-- Map Building Preview Tile: ({d}, {d})", .{ tile.x, tile.y }) catch "-- Map Building Preview Tile: Unknown";
     } else label = std.fmt.allocPrint(allocator, "-- Map Building Preview Tile: null", .{}) catch "-- Map Building Preview Tile: Unknown";
     drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    if (map_building_preview) |building_preview| {
-        var building = building_preview;
-        const dimensions = getBuildingDimensions(&building);
+    if (map_building_preview) |*building_preview| {
+        const dimensions = getBuildingDimensions(building_preview);
         label = std.fmt.allocPrint(allocator, "-- Map Building Preview Dimensions: ({d}, {d})", .{ dimensions[0], dimensions[1] }) catch "-- Map Building Preview Dimensions: Unknown";
     } else label = std.fmt.allocPrint(allocator, "-- Map Building Preview Dimensions: null", .{}) catch "-- Map Building Preview Dimensions: Unknown";
     drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
@@ -140,35 +138,33 @@ pub fn drawMapBuildingDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: st
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    for (map_ptr.*.buildings.items, 0..) |building, index| {
+    for (map_ptr.*.buildings.items, 0..) |*building, index| {
         label = std.fmt.allocPrint(allocator, "-- Building {d}", .{index}) catch "-- Building: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
-        var b = building;
-        const dimensions = getBuildingDimensions(&b);
+        const dimensions = getBuildingDimensions(building);
         label = std.fmt.allocPrint(allocator, "---- Building Dimensions: ({d}, {d})", .{ dimensions[0], dimensions[1] }) catch "-- Building Dimensions: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
-        const tile = getBuildingTile(&b);
+        const tile = getBuildingTile(building);
         label = std.fmt.allocPrint(allocator, "---- Building Tile: ({d}, {d})", .{ tile.x, tile.y }) catch "-- Building Tile: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
-        const building_fits = getBuildingFitsInMap(&b, map_ptr.*.tile_count_x, map_ptr.*.tile_count_y);
+        const building_fits = getBuildingFitsInMap(building, map_ptr.*.tile_count_x, map_ptr.*.tile_count_y);
         label = std.fmt.allocPrint(allocator, "---- Building Fits: {s}", .{if (building_fits) "true" else "false"}) catch "-- Building Fits: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
         var building_overlaps = false;
-        for (map_ptr.*.buildings.items, 0..) |other, other_index| {
-            var other_building = other;
-            if (other_index != index and getBuildingOverlapsOtherBuilding(&b, &other_building)) {
+        for (map_ptr.*.buildings.items, 0..) |*other, other_index| {
+            if (other_index != index and getBuildingOverlapsOtherBuilding(building, other)) {
                 building_overlaps = true;
                 break;
             }
