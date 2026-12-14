@@ -2,7 +2,7 @@ const std = @import("std");
 const rl = @import("raylib");
 const Mouse = @import("../../input_handler/root.zig").Mouse;
 const BuildingsMenu = @import("buildings_menu.zig").BuildingsMenu;
-const BuildingType = @import("../../building_comps/building_type.zig").BuildingType;
+const BuildingType = @import("../../building/root.zig").BuildingType;
 
 pub const MainHubContent = struct {
     allocator: std.mem.Allocator,

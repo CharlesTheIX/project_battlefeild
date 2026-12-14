@@ -4,7 +4,7 @@ const rl = @import("raylib");
 const Mouse = @import("../input_handler/root.zig").Mouse;
 const InputHandler = @import("../input_handler/root.zig").InputHandler;
 
-const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
+const BuildingType = @import("../building/root.zig").BuildingType;
 
 const getScreenDimensions = @import("../utils.zig").getScreenDimensions;
 const getTextWidth = @import("../utils.zig").getTextWidth;

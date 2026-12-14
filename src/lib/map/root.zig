@@ -8,8 +8,8 @@ const drawLine = @import("../draw/root.zig").drawLine;
 const drawRectangle = @import("../draw/root.zig").drawRectangle;
 const drawTriangle = @import("../draw/root.zig").drawTriangle;
 
-const Building = @import("../building_comps/building.zig").Building;
-const BuildingType = @import("../building_comps/building_type.zig").BuildingType;
+const Building = @import("../building/root.zig").Building;
+const BuildingType = @import("../building/root.zig").BuildingType;
 
 pub const _dev = @import("_dev.zig"); // DEV ONLY
 pub const utils = @import("utils.zig");

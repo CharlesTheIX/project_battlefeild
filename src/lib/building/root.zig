@@ -11,7 +11,7 @@ pub const Building = union(BuildingType) {
     ThreeByThree: BuildingData,
     ThreeByFive: BuildingData,
 
-    fn data(self: Building) BuildingData {
+    pub fn data(self: Building) BuildingData {
         return switch (self) {
             inline else => |value| value,
         };

@@ -15,7 +15,7 @@ pub fn getBuildingFitsInMap(building_ptr: *Building, map_tile_count_x: u32, map_
     return position_greater_than_zero and position_within_x_bounds and position_within_y_bounds;
 }
 
-pub fn getBuildingOverlapsOtherBuildings(building_ptr: *Building, other_building_ptr: *Building) bool {
+pub fn getBuildingOverlapsOtherBuilding(building_ptr: *Building, other_building_ptr: *Building) bool {
     const size = getBuildingDimensions(building_ptr);
     const position = getBuildingTile(building_ptr);
     const other_size = getBuildingDimensions(other_building_ptr);

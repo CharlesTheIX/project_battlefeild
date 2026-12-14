@@ -4,6 +4,10 @@ const utils = @import("utils.zig");
 const Map = @import("root.zig").Map;
 const MiniMap = @import("lib/mini_map.zig").MiniMap;
 const drawText = @import("../draw/root.zig").drawText;
+const getBuildingTile = @import("../building/root.zig").utils.getBuildingTile;
+const getBuildingDimensions = @import("../building/root.zig").utils.getBuildingDimensions;
+const getBuildingFitsInMap = @import("../building/root.zig").utils.getBuildingFitsInMap;
+const getBuildingOverlapsOtherBuilding = @import("../building/root.zig").utils.getBuildingOverlapsOtherBuilding;
 
 const DrawMapDetailsOpts = struct { font: ?rl.Font = null, font_size: u8 = 16, color: rl.Color = rl.Color.black };
 pub fn drawMapDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: std.mem.Allocator, opts: DrawMapDetailsOpts) void {
@@ -44,7 +48,8 @@ pub fn drawMapDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: std.mem.Al
 
     const map_building_preview = map_ptr.*.building_preview;
     if (map_building_preview) |building_preview| {
-        const tile = building_preview.tile();
+        var building = building_preview;
+        const tile = getBuildingTile(&building);
         label = std.fmt.allocPrint(allocator, "-- Map Building Preview Tile: ({d}, {d})", .{ tile.x, tile.y }) catch "-- Map Building Preview Tile: Unknown";
     } else label = std.fmt.allocPrint(allocator, "-- Map Building Preview Tile: null", .{}) catch "-- Map Building Preview Tile: Unknown";
     drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
@@ -52,7 +57,8 @@ pub fn drawMapDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: std.mem.Al
     pos_ptr.*.y += font_size_f32;
 
     if (map_building_preview) |building_preview| {
-        const dimensions = building_preview.dimensions();
+        var building = building_preview;
+        const dimensions = getBuildingDimensions(&building);
         label = std.fmt.allocPrint(allocator, "-- Map Building Preview Dimensions: ({d}, {d})", .{ dimensions[0], dimensions[1] }) catch "-- Map Building Preview Dimensions: Unknown";
     } else label = std.fmt.allocPrint(allocator, "-- Map Building Preview Dimensions: null", .{}) catch "-- Map Building Preview Dimensions: Unknown";
     drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
@@ -140,19 +146,20 @@ pub fn drawMapBuildingDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: st
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
-        const dimensions = building.dimensions();
+        var b = building;
+        const dimensions = getBuildingDimensions(&b);
         label = std.fmt.allocPrint(allocator, "---- Building Dimensions: ({d}, {d})", .{ dimensions[0], dimensions[1] }) catch "-- Building Dimensions: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
-        const tile = building.tile();
+        const tile = getBuildingTile(&b);
         label = std.fmt.allocPrint(allocator, "---- Building Tile: ({d}, {d})", .{ tile.x, tile.y }) catch "-- Building Tile: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
         pos_ptr.*.y += font_size_f32;
 
-        const building_fits = building.fits(map_ptr.*.tile_count_x, map_ptr.*.tile_count_y);
+        const building_fits = getBuildingFitsInMap(&b, map_ptr.*.tile_count_x, map_ptr.*.tile_count_y);
         label = std.fmt.allocPrint(allocator, "---- Building Fits: {s}", .{if (building_fits) "true" else "false"}) catch "-- Building Fits: Unknown";
         drawText(allocator, font, label, pos_ptr, .{ .font_size = font_size, .color = color });
         allocator.free(label);
@@ -160,7 +167,8 @@ pub fn drawMapBuildingDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: st
 
         var building_overlaps = false;
         for (map_ptr.*.buildings.items, 0..) |other, other_index| {
-            if (other_index != index and building.overlaps(other)) {
+            var other_building = other;
+            if (other_index != index and getBuildingOverlapsOtherBuilding(&b, &other_building)) {
                 building_overlaps = true;
                 break;
             }
