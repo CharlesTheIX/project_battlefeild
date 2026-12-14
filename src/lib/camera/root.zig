@@ -71,8 +71,11 @@ pub const Camera = struct {
         self.recentre_active = true;
     }
 
-    pub fn resize(self: *Camera, offset: rl.Vector2) void {
+    pub fn resize(self: *Camera, offset: rl.Vector2, opts: struct { target: ?rl.Vector2 = null }) void {
         self.rl_camera.offset = offset;
+        if (self.state == .Follow) {
+            if (opts.target) |target| self.setMovementTarget(target);
+        }
     }
 
     pub fn setMovementTarget(self: *Camera, target: rl.Vector2) void {
