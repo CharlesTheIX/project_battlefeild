@@ -14,8 +14,12 @@ zig build
 zig build run
 ```
 
-In the test app, press `Q` to toggle the message box. Press `Enter` to advance
-through its pages and close it after the last page.
+In the test app, press `Q` to toggle the message box. Press `Enter` to reveal
+the current page immediately while it is typing, then press `Enter` again to
+advance or close the box after the last page.
+Message box text appears one UTF-8 character at a time. Set
+`characters_per_second` when initializing the box or change the field later;
+the default is 30 and zero pauses typing.
 
 ## Application flow
 

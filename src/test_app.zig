@@ -152,7 +152,7 @@ pub const TestApp = struct {
             self.sprite.update(&self.input_handler, &self.input_timer, delta_time);
         }
         if (self.message_box) |*message_box| {
-            if (message_box.update(rl.isKeyPressed(.enter))) {
+            if (message_box.update(rl.isKeyPressed(.enter), delta_time)) {
                 message_box.deinit();
                 self.message_box = null;
             }

@@ -11,6 +11,10 @@ pub const MessageBox = struct {
     font: ?rl.Font,
     font_size: u8 = 32,
     page_index: usize = 0,
+    characters_per_second: f32 = 30,
+    visible_line: usize = 0,
+    visible_bytes: usize = 0,
+    typing_progress: f64 = 0,
     color: rl.Color = .white,
     lines: ?[][]const u8 = null,
     content: ?[]const u8 = null,
@@ -29,8 +33,10 @@ pub const MessageBox = struct {
             if (self.pages) |pages| {
                 if (self.page_index >= pages.len) return;
                 var text_pos = rl.Vector2.init(background.x + self.padding.x, background.y + self.padding.y);
-                for (pages[self.page_index]) |line| {
-                    drawText(self.allocator, self.font, line, &text_pos, .{ .color = self.color, .font_size = self.font_size });
+                for (pages[self.page_index], 0..) |line, i| {
+                    if (i > self.visible_line) break;
+                    const visible = if (i == self.visible_line) line[0..self.visible_bytes] else line;
+                    drawText(self.allocator, self.font, visible, &text_pos, .{ .color = self.color, .font_size = self.font_size });
                     text_pos.y += @floatFromInt(self.font_size);
                 }
             }
@@ -43,13 +49,21 @@ pub const MessageBox = struct {
         self.pages = null;
         self.lines = null;
         self.page_index = 0;
+        self.resetTyping();
     }
 
-    pub fn init(allocator: std.mem.Allocator, opts: struct { font: ?rl.Font, color: rl.Color = .white }) MessageBox {
-        return MessageBox{ .allocator = allocator, .font = opts.font, .color = opts.color };
+    fn resetTyping(self: *MessageBox) void {
+        self.visible_line = 0;
+        self.visible_bytes = 0;
+        self.typing_progress = 0;
+    }
+
+    pub fn init(allocator: std.mem.Allocator, opts: struct { font: ?rl.Font, color: rl.Color = .white, characters_per_second: f32 = 30 }) MessageBox {
+        return MessageBox{ .allocator = allocator, .font = opts.font, .color = opts.color, .characters_per_second = opts.characters_per_second };
     }
 
     pub fn load(self: *MessageBox, content: []const u8, background_rec: rl.Rectangle) void {
+        if (!std.unicode.utf8ValidateSlice(content)) @panic("Message box content must be valid UTF-8");
         self.content = content;
         self.background_rec = background_rec;
         self.paginate();
@@ -106,11 +120,45 @@ pub const MessageBox = struct {
     }
 
     // Returns true when the owner should close the message box.
-    pub fn update(self: *MessageBox, advance: bool) bool {
-        if (!advance) return false;
+    pub fn update(self: *MessageBox, advance: bool, delta_time: f32) bool {
         const pages = self.pages orelse return false;
-        if (pages.len == 0 or self.page_index >= pages.len - 1) return true;
-        self.page_index += 1;
+        if (advance) {
+            if (self.page_index >= pages.len) return true;
+            const page = pages[self.page_index];
+            while (self.visible_line < page.len and self.visible_bytes == page[self.visible_line].len) {
+                self.visible_line += 1;
+                self.visible_bytes = 0;
+            }
+            if (self.visible_line < page.len) {
+                self.visible_line = page.len;
+                self.visible_bytes = 0;
+                self.typing_progress = 0;
+                return false;
+            }
+            if (self.page_index == pages.len - 1) return true;
+            self.page_index += 1;
+            self.resetTyping();
+            return false;
+        }
+        if (self.page_index >= pages.len) return false;
+        if (!std.math.isFinite(delta_time) or delta_time < 0) @panic("Message box delta time must be finite and non-negative");
+        if (!std.math.isFinite(self.characters_per_second) or self.characters_per_second < 0) @panic("Message box typing speed must be finite and non-negative");
+
+        const page = pages[self.page_index];
+        self.typing_progress += @as(f64, delta_time) * @as(f64, self.characters_per_second);
+        while (self.visible_line < page.len) {
+            const line = page[self.visible_line];
+            if (self.visible_bytes == line.len) {
+                self.visible_line += 1;
+                self.visible_bytes = 0;
+                continue;
+            }
+            if (self.typing_progress < 1) break;
+            const char_len = std.unicode.utf8ByteSequenceLength(line[self.visible_bytes]) catch unreachable;
+            self.visible_bytes += char_len;
+            self.typing_progress -= 1;
+        }
+        if (self.visible_line == page.len) self.typing_progress = 0;
         return false;
     }
 };
