@@ -46,8 +46,7 @@ pub fn drawMapDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: std.mem.Al
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    const map_building_preview = map_ptr.*.building_preview;
-    if (map_building_preview) |*building_preview| {
+    if (map_ptr.*.building_preview) |*building_preview| {
         const tile = getBuildingTile(building_preview);
         label = std.fmt.allocPrint(allocator, "-- Map Building Preview Tile: ({d}, {d})", .{ tile.x, tile.y }) catch "-- Map Building Preview Tile: Unknown";
     } else label = std.fmt.allocPrint(allocator, "-- Map Building Preview Tile: null", .{}) catch "-- Map Building Preview Tile: Unknown";
@@ -55,7 +54,7 @@ pub fn drawMapDetails(map_ptr: *Map, pos_ptr: *rl.Vector2, allocator: std.mem.Al
     allocator.free(label);
     pos_ptr.*.y += font_size_f32;
 
-    if (map_building_preview) |*building_preview| {
+    if (map_ptr.*.building_preview) |*building_preview| {
         const dimensions = getBuildingDimensions(building_preview);
         label = std.fmt.allocPrint(allocator, "-- Map Building Preview Dimensions: ({d}, {d})", .{ dimensions[0], dimensions[1] }) catch "-- Map Building Preview Dimensions: Unknown";
     } else label = std.fmt.allocPrint(allocator, "-- Map Building Preview Dimensions: null", .{}) catch "-- Map Building Preview Dimensions: Unknown";

@@ -14,6 +14,9 @@ zig build
 zig build run
 ```
 
+In the test app, press `Q` to toggle the message box. Press `Enter` to advance
+through its pages and close it after the last page.
+
 ## Application flow
 
 `src/main.zig` creates an `AppCtx` using the process arena allocator, then

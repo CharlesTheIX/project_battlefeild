@@ -6,6 +6,7 @@ const drawGrid = @import("lib/draw/root.zig").drawGrid;
 const drawCircle = @import("lib/draw/root.zig").drawCircle;
 const InputHandler = @import("lib/input_handler/root.zig").InputHandler;
 const drawInputHandlerDetails = @import("lib/input_handler/root.zig")._dev.drawInputHandlerDetails;
+const getKeyboardActiveKeysInclude = @import("lib/input_handler/root.zig").utils.getKeyboardActiveKeysInclude;
 const getScreenDimensions = @import("lib/utils.zig").getScreenDimensions;
 const getCustomFont = @import("lib/utils.zig").getCustomFont;
 const Map = @import("lib/map/root.zig").Map;
@@ -132,8 +133,29 @@ pub const TestApp = struct {
         self.camera.update(&self.input_handler, .{ .target = self.sprite.pos });
         self.input_timer.update(delta_time);
         if (self.input_timer.state != .Running) {
+            if (getKeyboardActiveKeysInclude(&self.input_handler.keyboard, &.{.Q}, .{})) {
+                self.input_timer.start();
+                if (self.message_box) |*message_box| {
+                    message_box.deinit();
+                    self.message_box = null;
+                } else {
+                    const screen_dims = getScreenDimensions();
+                    const message_box = MessageBox.init(self.ctx_ptr.*.allocator, .{ .font = self.font });
+                    self.message_box = message_box;
+                    if (self.message_box) |*m_box| {
+                        const padding = @max(screen_dims.x / 6, 32);
+                        m_box.load("Lorem ipsum dolor sit amet, consectetur adipiscing elit.\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit.\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit.\nLorem ipsum dolor sit amet, consectetur adipiscing elit. Lorem ipsum dolor sit amet, consectetur adipiscing elit.", rl.Rectangle.init(padding, screen_dims.y - 242, screen_dims.x - padding * 2, 160));
+                        std.debug.print("message_box rec {any}\n", .{m_box.background_rec});
+                    }
+                }
+            }
             self.sprite.update(&self.input_handler, &self.input_timer, delta_time);
-            if (self.message_box) |*message_box| message_box.update();
+        }
+        if (self.message_box) |*message_box| {
+            if (message_box.update(rl.isKeyPressed(.enter))) {
+                message_box.deinit();
+                self.message_box = null;
+            }
         }
     }
 };
